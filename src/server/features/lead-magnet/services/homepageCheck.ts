@@ -54,6 +54,8 @@ export interface HomepageAuditResult {
   robotsTxtFound: boolean;
   sitemapFound: boolean;
   sitemapUrlCount: number | null;
+  llmsTxtFound: boolean;
+  llmsTxtBytes: number;
   aiCrawlersBlocked: string[];
   categoryScores: {
     technical: number;
@@ -418,32 +420,64 @@ function analyzeRobotsTxt(text: string): {
   };
 }
 
+async function checkLlmsTxt(origin: string): Promise<{
+  llmsTxtFound: boolean;
+  llmsTxtBytes: number;
+}> {
+  for (const path of ["/llms.txt", "/llms-full.txt"]) {
+    try {
+      const res = await fetchWithRedirects(
+        `${origin}${path}`,
+        AUX_TIMEOUT_MS,
+        MAX_TEXT_BYTES,
+      );
+      const looksLikeHtml = /^\s*<!doctype\s+html|^\s*<html\b/i.test(res.text);
+      if (
+        res.status >= 200 &&
+        res.status < 300 &&
+        res.text.trim().length > 20 &&
+        !looksLikeHtml
+      ) {
+        return { llmsTxtFound: true, llmsTxtBytes: res.bytes };
+      }
+    } catch {
+      // try next path
+    }
+  }
+  return { llmsTxtFound: false, llmsTxtBytes: 0 };
+}
+
 async function checkRobotsAndSitemap(origin: string): Promise<{
   robotsTxtFound: boolean;
   sitemapFound: boolean;
   sitemapUrlCount: number | null;
+  llmsTxtFound: boolean;
+  llmsTxtBytes: number;
   aiCrawlersBlocked: string[];
 }> {
   let robotsTxtFound = false;
   let aiCrawlersBlocked: string[] = [];
   let candidateSitemaps: string[] = [`${origin}/sitemap.xml`];
 
-  try {
-    const robots = await fetchWithRedirects(
-      `${origin}/robots.txt`,
-      AUX_TIMEOUT_MS,
-      MAX_TEXT_BYTES,
-    );
-    if (robots.status >= 200 && robots.status < 300 && robots.text.trim()) {
-      robotsTxtFound = true;
-      const parsed = analyzeRobotsTxt(robots.text);
-      aiCrawlersBlocked = parsed.aiCrawlersBlocked;
-      if (parsed.sitemapUrls.length > 0) {
-        candidateSitemaps = [...parsed.sitemapUrls, `${origin}/sitemap.xml`];
-      }
+  const [robotsResult, llmsResult] = await Promise.all([
+    fetchWithRedirects(`${origin}/robots.txt`, AUX_TIMEOUT_MS, MAX_TEXT_BYTES).catch(
+      () => null,
+    ),
+    checkLlmsTxt(origin),
+  ]);
+
+  if (
+    robotsResult &&
+    robotsResult.status >= 200 &&
+    robotsResult.status < 300 &&
+    robotsResult.text.trim()
+  ) {
+    robotsTxtFound = true;
+    const parsed = analyzeRobotsTxt(robotsResult.text);
+    aiCrawlersBlocked = parsed.aiCrawlersBlocked;
+    if (parsed.sitemapUrls.length > 0) {
+      candidateSitemaps = [...parsed.sitemapUrls, `${origin}/sitemap.xml`];
     }
-  } catch {
-    // robots.txt unavailable
   }
 
   for (const sitemapUrl of [...new Set(candidateSitemaps)].slice(0, 2)) {
@@ -463,6 +497,7 @@ async function checkRobotsAndSitemap(origin: string): Promise<{
           robotsTxtFound,
           sitemapFound: true,
           sitemapUrlCount: locs,
+          ...llmsResult,
           aiCrawlersBlocked,
         };
       }
@@ -475,6 +510,7 @@ async function checkRobotsAndSitemap(origin: string): Promise<{
     robotsTxtFound,
     sitemapFound: false,
     sitemapUrlCount: null,
+    ...llmsResult,
     aiCrawlersBlocked,
   };
 }
@@ -731,7 +767,7 @@ export async function runHomepageCheck(
 
     // --- AI & Social Readiness (15 pts) ---
     if (!parsed.hasJsonLdSchema) {
-      aiSocial -= 7;
+      aiSocial -= 5;
       findings.push({
         severity: "high",
         category: "AI & Social Readiness",
@@ -748,8 +784,26 @@ export async function runHomepageCheck(
       });
     }
 
+    if (!crawl.llmsTxtFound) {
+      aiSocial -= 4;
+      findings.push({
+        severity: "high",
+        category: "AI & Social Readiness",
+        title: "Missing /llms.txt file",
+        detail: "No /llms.txt (or /llms-full.txt) found. AI models like ChatGPT, Claude, and Perplexity have no structured map of your key services, pricing, or authoritative pages.",
+        fix: "Publish a concise /llms.txt at the site root summarizing your brand, core services, proof points, and canonical URLs.",
+      });
+    } else {
+      findings.push({
+        severity: "pass",
+        category: "AI & Social Readiness",
+        title: `llms.txt found (${Math.round((crawl.llmsTxtBytes / 1024) * 10) / 10} KB)`,
+        detail: "Site publishes an AI-readable llms.txt directory for LLM crawlers.",
+      });
+    }
+
     if (crawl.aiCrawlersBlocked.length > 0) {
-      aiSocial -= 5;
+      aiSocial -= 4;
       findings.push({
         severity: "critical",
         category: "AI & Social Readiness",
@@ -767,7 +821,7 @@ export async function runHomepageCheck(
     }
 
     if (!parsed.hasOgTags || !parsed.hasOgImage) {
-      aiSocial -= 3;
+      aiSocial -= 2;
       findings.push({
         severity: "medium",
         category: "AI & Social Readiness",
@@ -838,6 +892,8 @@ export async function runHomepageCheck(
       robotsTxtFound: false,
       sitemapFound: false,
       sitemapUrlCount: null,
+      llmsTxtFound: false,
+      llmsTxtBytes: 0,
       aiCrawlersBlocked: [],
       categoryScores: {
         technical: 0,
