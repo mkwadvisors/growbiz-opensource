@@ -22,7 +22,16 @@ import {
   CardHeader,
   CardTitle,
 } from "@/client/components/ui/card";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/client/components/ui/dialog";
 import { Input } from "@/client/components/ui/input";
+import { Label } from "@/client/components/ui/label";
 import { pageHead } from "@/client/lib/pageHead";
 import {
   deleteLeadRecords,
@@ -104,11 +113,12 @@ function formatSummaryLine(summaryJson: string): string {
   }
 }
 
-type ConfirmAction =
-  | { kind: "reset-bulk" }
-  | { kind: "delete-bulk" }
-  | { kind: "delete-one"; leadId: string }
-  | null;
+type DeleteDialogState = {
+  leadIds: string[];
+  title: string;
+  description: string;
+  requiredPhrase: string;
+} | null;
 
 function LeadsPage() {
   const queryClient = useQueryClient();
@@ -116,7 +126,9 @@ function LeadsPage() {
   const [sourceFilter, setSourceFilter] = useState<string>("all");
   const [raasOnly, setRaasOnly] = useState(false);
   const [expandedLeadId, setExpandedLeadId] = useState<string | null>(null);
-  const [confirmAction, setConfirmAction] = useState<ConfirmAction>(null);
+  const [confirmResetBulk, setConfirmResetBulk] = useState(false);
+  const [deleteDialog, setDeleteDialog] = useState<DeleteDialogState>(null);
+  const [deleteConfirmInput, setDeleteConfirmInput] = useState("");
 
   const dashboardQuery = useQuery({
     queryKey: ["lead-magnet", "dashboard"],
@@ -126,7 +138,7 @@ function LeadsPage() {
   const resetMutation = useMutation({
     mutationFn: (leadIds: string[]) => resetLeadLimits({ data: { leadIds } }),
     onSuccess: ({ resetCount }) => {
-      setConfirmAction(null);
+      setConfirmResetBulk(false);
       toast.success(
         `Reset limits for ${resetCount} lead${resetCount === 1 ? "" : "s"} (saved check history kept).`,
       );
@@ -142,7 +154,8 @@ function LeadsPage() {
   const deleteMutation = useMutation({
     mutationFn: (leadIds: string[]) => deleteLeadRecords({ data: { leadIds } }),
     onSuccess: ({ deletedCount }) => {
-      setConfirmAction(null);
+      setDeleteDialog(null);
+      setDeleteConfirmInput("");
       setExpandedLeadId(null);
       toast.success(
         `Deleted ${deletedCount} lead${deletedCount === 1 ? "" : "s"}.`,
@@ -155,6 +168,27 @@ function LeadsPage() {
       toast.error("Could not delete lead(s). Please try again.");
     },
   });
+
+  function openSingleDeleteDialog(lead: LeadWithChecks["lead"]) {
+    setDeleteConfirmInput("");
+    setDeleteDialog({
+      leadIds: [lead.id],
+      title: `Delete ${lead.name}?`,
+      description: `This permanently deletes ${lead.email}, all saved SEO & AI-visibility checks, and their OAuth session. This action cannot be undone.`,
+      requiredPhrase: "DELETE",
+    });
+  }
+
+  function openBulkDeleteDialog() {
+    const count = filteredLeadIds.length;
+    setDeleteConfirmInput("");
+    setDeleteDialog({
+      leadIds: filteredLeadIds,
+      title: `Delete ${count} ${filterScopeLabel} lead${count === 1 ? "" : "s"}?`,
+      description: `This permanently deletes ${count} matching lead${count === 1 ? "" : "s"}, all of their saved checks, and their active OAuth sessions. This action cannot be undone.`,
+      requiredPhrase: count === 1 ? "DELETE" : `DELETE ${count} LEADS`,
+    });
+  }
 
   const isMutating = resetMutation.isPending || deleteMutation.isPending;
 
@@ -337,7 +371,7 @@ function LeadsPage() {
 
               {filteredLeads.length > 0 ? (
                 <div className="flex flex-wrap items-center gap-2">
-                  {confirmAction?.kind === "reset-bulk" ? (
+                  {confirmResetBulk ? (
                     <div className="flex items-center gap-1.5 rounded-md border border-border bg-muted/60 px-2 py-1">
                       <span className="text-xs font-medium text-foreground">
                         Reset {filterScopeLabel} ({filteredLeadIds.length})?
@@ -353,7 +387,7 @@ function LeadsPage() {
                         size="xs"
                         variant="ghost"
                         disabled={isMutating}
-                        onClick={() => setConfirmAction(null)}
+                        onClick={() => setConfirmResetBulk(false)}
                       >
                         Cancel
                       </Button>
@@ -363,47 +397,23 @@ function LeadsPage() {
                       variant="outline"
                       size="sm"
                       disabled={isMutating}
-                      onClick={() => setConfirmAction({ kind: "reset-bulk" })}
+                      onClick={() => setConfirmResetBulk(true)}
                     >
                       <RotateCcw className="size-3.5" />
                       Reset {filterScopeLabel} limits ({filteredLeadIds.length})
                     </Button>
                   )}
 
-                  {confirmAction?.kind === "delete-bulk" ? (
-                    <div className="flex items-center gap-1.5 rounded-md border border-destructive/40 bg-destructive/10 px-2 py-1">
-                      <span className="text-xs font-medium text-destructive">
-                        Delete {filteredLeadIds.length}?
-                      </span>
-                      <Button
-                        size="xs"
-                        variant="destructive"
-                        disabled={isMutating}
-                        onClick={() => deleteMutation.mutate(filteredLeadIds)}
-                      >
-                        Confirm
-                      </Button>
-                      <Button
-                        size="xs"
-                        variant="ghost"
-                        disabled={isMutating}
-                        onClick={() => setConfirmAction(null)}
-                      >
-                        Cancel
-                      </Button>
-                    </div>
-                  ) : (
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      disabled={isMutating}
-                      className="text-destructive hover:bg-destructive/10 hover:text-destructive"
-                      onClick={() => setConfirmAction({ kind: "delete-bulk" })}
-                    >
-                      <Trash2 className="size-3.5" />
-                      Delete {filterScopeLabel} ({filteredLeadIds.length})
-                    </Button>
-                  )}
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    disabled={isMutating}
+                    className="text-destructive hover:bg-destructive/10 hover:text-destructive"
+                    onClick={openBulkDeleteDialog}
+                  >
+                    <Trash2 className="size-3.5" />
+                    Delete {filterScopeLabel} ({filteredLeadIds.length})
+                  </Button>
                 </div>
               ) : null}
             </div>
@@ -413,7 +423,7 @@ function LeadsPage() {
                 value={query}
                 onChange={(e) => {
                   setQuery(e.target.value);
-                  setConfirmAction(null);
+                  setConfirmResetBulk(false);
                 }}
                 placeholder="Search name, email, source, or domain..."
                 className="w-full sm:w-64"
@@ -426,7 +436,7 @@ function LeadsPage() {
                       size="sm"
                       onClick={() => {
                         setSourceFilter("all");
-                        setConfirmAction(null);
+                        setConfirmResetBulk(false);
                       }}
                     >
                       All sources
@@ -438,7 +448,7 @@ function LeadsPage() {
                         size="sm"
                         onClick={() => {
                           setSourceFilter(src);
-                          setConfirmAction(null);
+                          setConfirmResetBulk(false);
                         }}
                       >
                         {src}
@@ -451,7 +461,7 @@ function LeadsPage() {
                   size="sm"
                   onClick={() => {
                     setRaasOnly((prev) => !prev);
-                    setConfirmAction(null);
+                    setConfirmResetBulk(false);
                   }}
                 >
                   <Sparkles className="size-3.5" />
@@ -480,9 +490,6 @@ function LeadsPage() {
               <div className="divide-y divide-border rounded-lg border border-border">
                 {filteredLeads.map(({ lead, checks, paidChecksUsed }) => {
                   const isOpen = expandedLeadId === lead.id;
-                  const isConfirmingDelete =
-                    confirmAction?.kind === "delete-one" &&
-                    confirmAction.leadId === lead.id;
                   const quotaMaxed = paidChecksUsed >= maxDeepChecks;
 
                   return (
@@ -553,48 +560,18 @@ function LeadsPage() {
                               Reset limit
                             </Button>
 
-                            {isConfirmingDelete ? (
-                              <div className="flex items-center gap-1">
-                                <Button
-                                  type="button"
-                                  variant="destructive"
-                                  size="xs"
-                                  disabled={isMutating}
-                                  onClick={() =>
-                                    deleteMutation.mutate([lead.id])
-                                  }
-                                >
-                                  Delete?
-                                </Button>
-                                <Button
-                                  type="button"
-                                  variant="ghost"
-                                  size="xs"
-                                  disabled={isMutating}
-                                  onClick={() => setConfirmAction(null)}
-                                >
-                                  Cancel
-                                </Button>
-                              </div>
-                            ) : (
-                              <Button
-                                type="button"
-                                variant="ghost"
-                                size="xs"
-                                disabled={isMutating}
-                                title="Delete lead and all saved checks"
-                                aria-label={`Delete ${lead.email}`}
-                                className="text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
-                                onClick={() =>
-                                  setConfirmAction({
-                                    kind: "delete-one",
-                                    leadId: lead.id,
-                                  })
-                                }
-                              >
-                                <Trash2 className="size-3.5" />
-                              </Button>
-                            )}
+                            <Button
+                              type="button"
+                              variant="ghost"
+                              size="xs"
+                              disabled={isMutating}
+                              title="Delete lead and all saved checks"
+                              aria-label={`Delete ${lead.email}`}
+                              className="text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
+                              onClick={() => openSingleDeleteDialog(lead)}
+                            >
+                              <Trash2 className="size-3.5" />
+                            </Button>
                           </div>
                         </div>
                       </div>
@@ -665,6 +642,83 @@ function LeadsPage() {
           </CardContent>
         </Card>
       </div>
+
+      <Dialog
+        open={deleteDialog !== null}
+        onOpenChange={(open) => {
+          if (!open && !deleteMutation.isPending) {
+            setDeleteDialog(null);
+            setDeleteConfirmInput("");
+          }
+        }}
+      >
+        <DialogContent className="sm:max-w-md">
+          <DialogHeader>
+            <DialogTitle>{deleteDialog?.title}</DialogTitle>
+            <DialogDescription>{deleteDialog?.description}</DialogDescription>
+          </DialogHeader>
+
+          {deleteDialog ? (
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                if (
+                  deleteConfirmInput.trim() === deleteDialog.requiredPhrase &&
+                  !deleteMutation.isPending
+                ) {
+                  deleteMutation.mutate(deleteDialog.leadIds);
+                }
+              }}
+              className="space-y-4"
+            >
+              <div className="space-y-2">
+                <Label htmlFor="delete-confirm-phrase" className="text-xs">
+                  Type{" "}
+                  <code className="rounded bg-destructive/10 px-1.5 py-0.5 font-mono font-semibold text-destructive">
+                    {deleteDialog.requiredPhrase}
+                  </code>{" "}
+                  to confirm permanent deletion:
+                </Label>
+                <Input
+                  id="delete-confirm-phrase"
+                  value={deleteConfirmInput}
+                  onChange={(e) => setDeleteConfirmInput(e.target.value)}
+                  placeholder={deleteDialog.requiredPhrase}
+                  autoComplete="off"
+                  autoFocus
+                  className="font-mono text-base sm:text-sm"
+                />
+              </div>
+
+              <DialogFooter>
+                <Button
+                  type="button"
+                  variant="outline"
+                  disabled={deleteMutation.isPending}
+                  onClick={() => {
+                    setDeleteDialog(null);
+                    setDeleteConfirmInput("");
+                  }}
+                >
+                  Cancel
+                </Button>
+                <Button
+                  type="submit"
+                  variant="destructive"
+                  disabled={
+                    deleteMutation.isPending ||
+                    deleteConfirmInput.trim() !== deleteDialog.requiredPhrase
+                  }
+                >
+                  {deleteMutation.isPending
+                    ? "Deleting..."
+                    : "Permanently Delete"}
+                </Button>
+              </DialogFooter>
+            </form>
+          ) : null}
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

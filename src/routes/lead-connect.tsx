@@ -324,6 +324,13 @@ function LeadConnectPage() {
           </a>{" "}
           ·{" "}
           <Link
+            to="/docs"
+            className="underline underline-offset-2 hover:text-foreground"
+          >
+            Docs
+          </Link>{" "}
+          ·{" "}
+          <Link
             to="/privacy"
             className="underline underline-offset-2 hover:text-foreground"
           >

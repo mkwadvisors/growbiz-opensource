@@ -14,6 +14,7 @@ import { Route as AuthRouteImport } from './routes/_auth'
 import { Route as AuthenticatedRouteImport } from './routes/_authenticated'
 import { Route as AuthErrorRouteImport } from './routes/auth-error'
 import { Route as ConnectRouteImport } from './routes/connect'
+import { Route as DocsRouteImport } from './routes/docs'
 import { Route as ForgotPasswordRouteImport } from './routes/forgot-password'
 import { Route as LeadConnectRouteImport } from './routes/lead-connect'
 import { Route as PrivacyRouteImport } from './routes/privacy'
@@ -110,6 +111,11 @@ const AuthErrorRoute = AuthErrorRouteImport.update({
 const ConnectRoute = ConnectRouteImport.update({
   id: '/connect',
   path: '/connect',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DocsRoute = DocsRouteImport.update({
+  id: '/docs',
+  path: '/docs',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ForgotPasswordRoute = ForgotPasswordRouteImport.update({
@@ -516,6 +522,7 @@ export interface FileRoutesByFullPath {
   '/': typeof AppIndexRoute
   '/auth-error': typeof AuthErrorRoute
   '/connect': typeof ConnectRoute
+  '/docs': typeof DocsRoute
   '/forgot-password': typeof ForgotPasswordRoute
   '/lead-connect': typeof LeadConnectRoute
   '/privacy': typeof PrivacyRoute
@@ -595,6 +602,7 @@ export interface FileRoutesByTo {
   '/': typeof AppIndexRoute
   '/auth-error': typeof AuthErrorRoute
   '/connect': typeof ConnectRoute
+  '/docs': typeof DocsRoute
   '/forgot-password': typeof ForgotPasswordRoute
   '/lead-connect': typeof LeadConnectRoute
   '/privacy': typeof PrivacyRoute
@@ -671,6 +679,7 @@ export interface FileRoutesById {
   '/_authenticated': typeof AuthenticatedRouteWithChildren
   '/auth-error': typeof AuthErrorRoute
   '/connect': typeof ConnectRoute
+  '/docs': typeof DocsRoute
   '/forgot-password': typeof ForgotPasswordRoute
   '/lead-connect': typeof LeadConnectRoute
   '/privacy': typeof PrivacyRoute
@@ -753,6 +762,7 @@ export interface FileRouteTypes {
     | '/'
     | '/auth-error'
     | '/connect'
+    | '/docs'
     | '/forgot-password'
     | '/lead-connect'
     | '/privacy'
@@ -832,6 +842,7 @@ export interface FileRouteTypes {
     | '/'
     | '/auth-error'
     | '/connect'
+    | '/docs'
     | '/forgot-password'
     | '/lead-connect'
     | '/privacy'
@@ -907,6 +918,7 @@ export interface FileRouteTypes {
     | '/_authenticated'
     | '/auth-error'
     | '/connect'
+    | '/docs'
     | '/forgot-password'
     | '/lead-connect'
     | '/privacy'
@@ -990,6 +1002,7 @@ export interface RootRouteChildren {
   AuthenticatedRoute: typeof AuthenticatedRouteWithChildren
   AuthErrorRoute: typeof AuthErrorRoute
   ConnectRoute: typeof ConnectRoute
+  DocsRoute: typeof DocsRoute
   ForgotPasswordRoute: typeof ForgotPasswordRoute
   LeadConnectRoute: typeof LeadConnectRoute
   PrivacyRoute: typeof PrivacyRoute
@@ -1055,6 +1068,13 @@ declare module '@tanstack/react-router' {
       path: '/connect'
       fullPath: '/connect'
       preLoaderRoute: typeof ConnectRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/docs': {
+      id: '/docs'
+      path: '/docs'
+      fullPath: '/docs'
+      preLoaderRoute: typeof DocsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/forgot-password': {
@@ -1782,6 +1802,7 @@ const rootRouteChildren: RootRouteChildren = {
   AuthenticatedRoute: AuthenticatedRouteWithChildren,
   AuthErrorRoute: AuthErrorRoute,
   ConnectRoute: ConnectRoute,
+  DocsRoute: DocsRoute,
   ForgotPasswordRoute: ForgotPasswordRoute,
   LeadConnectRoute: LeadConnectRoute,
   PrivacyRoute: PrivacyRoute,
