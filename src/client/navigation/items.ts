@@ -12,6 +12,7 @@ import {
   MessageSquare,
   Search,
   TrendingUp,
+  Users,
 } from "lucide-react";
 import { linkOptions } from "@tanstack/react-router";
 import { GoogleGlyphMuted } from "@/client/features/gsc/GoogleGlyph";
@@ -101,11 +102,17 @@ const aiNavItem = linkOptions({
   icon: Bot,
 });
 
+const leadsNavItem = linkOptions({
+  to: "/leads" as const,
+  label: "ChatGPT Leads",
+  icon: Users,
+});
+
 // Shown only when no project is selected; with a project, Agent setup lives in
 // the "AI Tools" group below.
 export const connectNavGroup = {
   label: "AI Tools",
-  items: [aiNavItem],
+  items: [aiNavItem, leadsNavItem],
 };
 
 function getProjectNavItems(projectId: string) {
@@ -162,6 +169,7 @@ export function getProjectNavGroups(projectId: string) {
         byPath("/p/$projectId/reports"),
         byPath("/p/$projectId/context"),
         aiNavItem,
+        leadsNavItem,
       ],
     },
   ];

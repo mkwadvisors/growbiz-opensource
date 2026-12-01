@@ -15,7 +15,7 @@ export enum FeatureFlag {
   // sign-in page instead (src/server/auth/guest-accounts.ts).
   PauseMcpGuestAccounts = "pause-mcp-guest-accounts",
   // Shows "Continue with ChatGPT" on the sign-in and sign-up pages. Off until
-  // OpenAI approves the OpenSEO app: before that, OpenAI turns away everyone
+  // OpenAI approves the Growbiz10xSEO app: before that, OpenAI turns away everyone
   // but the app's developers. Delete the flag once the button is on for good.
   ChatGptSignIn = "chatgpt-sign-in",
 }

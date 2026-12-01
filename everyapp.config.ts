@@ -1,8 +1,8 @@
 /**
- * OpenSEO on an Every App gateway (AUTH_MODE=everyapp). The gateway signs
- * people in and decides who may open OpenSEO, serves its MCP tools on the
+ * Growbiz10xSEO on an Every App gateway (AUTH_MODE=everyapp). The gateway signs
+ * people in and decides who may open Growbiz10xSEO, serves its MCP tools on the
  * gateway's one connector, and holds the DataForSEO (or treg), Context and
- * OpenRouter keys, so a deploy needs no OpenSEO settings to open (its own two:
+ * OpenRouter keys, so a deploy needs no Growbiz10xSEO settings to open (its own two:
  * CRAWLER_ACCESS_SECRET, which the deploy generates, and OPENROUTER_MODEL,
  * an optional feature, below). See
  * docs/maintainers/every-app.md.
@@ -15,10 +15,10 @@
  */
 export default {
   id: "openseo",
-  name: "OpenSEO",
+  name: "Growbiz10xSEO",
   description: "SEO research you pay for by use, not by the month.",
   icon: "/everyapp-icon.svg",
-  // wrangler.jsonc's, so every build of OpenSEO runs on the same runtime.
+  // wrangler.jsonc's, so every build of Growbiz10xSEO runs on the same runtime.
   compatibilityDate: "2025-09-02",
   resources: {
     d1: ["DB"],
@@ -56,7 +56,7 @@ export default {
     config: "drizzle/sqlite.config.ts",
     binding: "DB",
   },
-  // What the gateway must hold before OpenSEO opens. What it may hold
+  // What the gateway must hold before Growbiz10xSEO opens. What it may hold
   // (the feature says what is missing where it is used) is listed in an
   // optional feature too, under `features`. `why` is for whoever sets it.
   // Through the gateway's AI proxy and its OPENROUTER_API_KEY.
@@ -66,7 +66,7 @@ export default {
       why: "SAM, prompt suggestions and website research run on it.",
     },
   ],
-  // What OpenSEO calls through the gateway with keys only the gateway holds
+  // What Growbiz10xSEO calls through the gateway with keys only the gateway holds
   // (integrationFetch). An approval covers the app; every call counts
   // against the install's organization (src/server/lib/gateway-attribution.ts).
   capabilities: {
@@ -90,23 +90,23 @@ export default {
       why: "Renders JavaScript-heavy pages when a site audit asks for it.",
     },
     // The gateway holds the Google client and each member's connection to
-    // OpenSEO, made from OpenSEO's Connect button; Search Console and GA4
+    // Growbiz10xSEO, made from Growbiz10xSEO's Connect button; Search Console and GA4
     // reads go through it with a member's token (src/server/features/
     // google/gatewayGoogle.ts). Google's own scopes, read only; the gateway
     // adds the identity scopes and refuses a token carrying more. Without
     // a Google client the Google cards say so.
-    // A move from a self-hosted OpenSEO matches each person there to the
+    // A move from a self-hosted Growbiz10xSEO matches each person there to the
     // member with the same email.
     members: {
       access: "read",
-      why: "Moving a self-hosted OpenSEO here keeps each person's chats and work with the member who has the same email.",
+      why: "Moving a self-hosted Growbiz10xSEO here keeps each person's chats and work with the member who has the same email.",
     },
     "google-workspace": {
       scopes: ["webmasters.readonly", "analytics.readonly"],
-      why: "Search Console and GA4 reads for your sites, with the Google account you connect in OpenSEO.",
+      why: "Search Console and GA4 reads for your sites, with the Google account you connect in Growbiz10xSEO.",
     },
   },
-  // OpenSEO's own, on its Workers (`pnpm everyapp secret set <NAME> --app
+  // Growbiz10xSEO's own, on its Workers (`pnpm everyapp secret set <NAME> --app
   // openseo`). The deploy generates CRAWLER_ACCESS_SECRET when it's unset.
   secrets: [
     {
@@ -115,7 +115,7 @@ export default {
       why: "Encrypts the Shopify crawler-access signatures that audits of protected stores send.",
     },
   ],
-  // Optional, each all or nothing: OpenSEO opens without them.
+  // Optional, each all or nothing: Growbiz10xSEO opens without them.
   features: {
     dataforseo: {
       name: "DataForSEO",
@@ -146,7 +146,7 @@ export default {
     // Without a Google client the Google cards say so.
     google: {
       name: "Search Console and GA4",
-      why: "Search Console and GA4 reads for your sites, with the Google account each member connects in OpenSEO.",
+      why: "Search Console and GA4 reads for your sites, with the Google account each member connects in Growbiz10xSEO.",
       steps: [
         "Enable the Search Console API: https://console.cloud.google.com/apis/library/searchconsole.googleapis.com",
         "Enable the Analytics Admin and Data APIs: https://console.cloud.google.com/apis/library/analyticsadmin.googleapis.com and https://console.cloud.google.com/apis/library/analyticsdata.googleapis.com",
@@ -170,7 +170,7 @@ export default {
   // Both Workers, from cloudflare.config.ts and vite-plugin-every-app.ts.
   build: "pnpm build:report-widgets && AUTH_MODE=everyapp pnpm exec vite build",
   dev: "pnpm build:report-widgets && AUTH_MODE=everyapp pnpm exec vite dev --host 127.0.0.1",
-  // Every member opens OpenSEO once it is installed, like the other three
+  // Every member opens Growbiz10xSEO once it is installed, like the other three
   // launch apps (OpenCRM, OpenAnalytics, Agentic Inbox): the documented
   // default for them. Without it a fresh install opens to owners and admins
   // only, and an admin grants the rest by hand.
@@ -178,7 +178,7 @@ export default {
   // Everything else needs a signed-in member: report sharing and the other
   // unauthenticated routes are hosted-only, and the gateway's tool calls
   // (`/__everyapp/tools/*`) carry their own gateway-signed tokens. The one
-  // public route takes a move from a self-hosted OpenSEO and answers only to
+  // public route takes a move from a self-hosted Growbiz10xSEO and answers only to
   // the secret of a transfer code an owner or admin made
   // (src/server/features/every-app-transfer/).
   public: [{ path: "/api/every-app-transfer", methods: ["POST"] }],

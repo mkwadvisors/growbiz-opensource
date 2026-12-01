@@ -28,7 +28,7 @@ import {
   type TransferCommand,
 } from "./protocol";
 
-// The Every App side of a move from a self-hosted OpenSEO: the transfer code
+// The Every App side of a move from a self-hosted Growbiz10xSEO: the transfer code
 // an owner or admin makes, and the public route the self-hosted install sends
 // its data to (src/server.ts). The code's secret is the route's only gate.
 
@@ -162,7 +162,7 @@ async function begin(
         .values({
           id: member.id,
           email: member.email,
-          name: member.name || member.email.split("@")[0] || "OpenSEO",
+          name: member.name || member.email.split("@")[0] || "Growbiz10xSEO",
           emailVerified: true,
         })
         .onConflictDoNothing(),

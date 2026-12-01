@@ -14,7 +14,7 @@ async function requireEmbedsEnabled() {
   if (!(await sharesEnabled())) {
     throw new AppError(
       "VALIDATION_ERROR",
-      "Embed links are only available on hosted OpenSEO.",
+      "Embed links are only available on hosted Growbiz10xSEO.",
     );
   }
 }

@@ -3,11 +3,11 @@ name: link-prospecting
 description: Find link prospects, discover contact paths, and draft outreach from SERPs and backlink signals.
 ---
 
-# OpenSEO Link Prospecting
+# Growbiz10xSEO Link Prospecting
 
 ## Goal
 
-Find realistic pages, sites, and authors that might reference the user's page, product, study, guide, or tool. Use OpenSEO for prospect discovery, then use available web/search/browser tools for contact discovery.
+Find realistic pages, sites, and authors that might reference the user's page, product, study, guide, or tool. Use Growbiz10xSEO for prospect discovery, then use available web/search/browser tools for contact discovery.
 
 ## Required inputs
 
@@ -30,7 +30,7 @@ The project-context tools are free and shared with the app and other agents.
 
 Deliver through the `seo-report` skill, saving with `skill: "link-prospecting"`. If that skill is not available, say so and stop before writing HTML.
 
-## OpenSEO MCP tools
+## Growbiz10xSEO MCP tools
 
 - `get_serp_results`: find ranking articles, listicles, resource pages, comparisons, and topical publishers.
 - `get_backlinks_overview`: inspect competitor domain or page backlink/referring-domain patterns.
@@ -41,7 +41,7 @@ Deliver through the `seo-report` skill, saving with `skill: "link-prospecting"`.
 
 ## Contact discovery tools
 
-After OpenSEO identifies good prospects, use available non-OpenSEO browsing or search tools for public contact discovery. Depending on the client, this may be web search, page fetches, browser automation, or a search API.
+After Growbiz10xSEO identifies good prospects, use available non-Growbiz10xSEO browsing or search tools for public contact discovery. Depending on the client, this may be web search, page fetches, browser automation, or a search API.
 
 Look for:
 
@@ -107,12 +107,12 @@ Use the report shape in `seo-report`: the verdict, "What to do", the moves, then
    - **Why**: the evidence that these pages link to things like this.
 3. **Outreach drafts**: the message text for each angle, under an `h3` naming it. One line above them: personalize the first sentence for each page before sending.
 4. **Prospects**: one table: Prospect page | Site | Angle | Contact path | Priority. The first batch to send are the `pick` rows. A direct competitor or a likely paid placement says so in its Priority cell.
-5. **How this report was made**: opens with the skill link line from `seo-report`, pointing at `https://openseo.so/docs/skills/link-prospecting` ("OpenSEO Link Prospecting skill"), then which tools returned prospects, which came from the web or the browser, and which source found each contact detail. Contact paths not found go under Not established.
+5. **How this report was made**: opens with the skill link line from `seo-report`, pointing at `https://openseo.so/docs/skills/link-prospecting` ("Growbiz10xSEO Link Prospecting skill"), then which tools returned prospects, which came from the web or the browser, and which source found each contact detail. Contact paths not found go under Not established.
 
 ## Guardrails
 
 - Do not invent email addresses, social handles, or contact names.
-- Do not say OpenSEO found contact details unless an OpenSEO tool returned them. Attribute contact discovery to the web/search/browser source used.
+- Do not say Growbiz10xSEO found contact details unless an Growbiz10xSEO tool returned them. Attribute contact discovery to the web/search/browser source used.
 - If contact details are not available after a reasonable search, recommend specific discovery steps such as checking the author page, contact page, LinkedIn, X, or a reputable contact-enrichment tool.
 - Avoid spammy mass outreach. Personalize by page and reason.
 - Flag prospects that are direct competitors or likely paid placements.

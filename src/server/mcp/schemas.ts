@@ -10,7 +10,7 @@ export const projectIdSchema = z
   .string()
   .min(1)
   .describe(
-    "Required. The OpenSEO project ID to scope this call to. Get one from list_projects.",
+    "Required. The Growbiz10xSEO project ID to scope this call to. Get one from list_projects.",
   );
 
 // Country codes only. DataForSEO rejects an unknown location_code with a 40501

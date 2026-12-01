@@ -90,7 +90,7 @@ function MoveDialog({ onClose }: { onClose: () => void }) {
         <DialogHeader>
           <DialogTitle>Move to Every App</DialogTitle>
           <DialogDescription>
-            Copies your projects and their history to OpenSEO on your Gateway.
+            Copies your projects and their history to Growbiz10xSEO on your Gateway.
             Nothing is removed here.
           </DialogDescription>
         </DialogHeader>
@@ -193,13 +193,13 @@ function MoveSteps({
 
   return (
     <ol className="space-y-4">
-      <Step number={1} title="Install OpenSEO on your Gateway">
-        <CommandBlock command="everyapp install https://github.com/every-app/open-seo" />
+      <Step number={1} title="Install Growbiz10xSEO on your Gateway">
+        <CommandBlock command="everyapp install https://github.com/mkwadvisors/growbiz-opensource" />
       </Step>
       <Step number={2} title="Make a transfer code">
         <p className="text-sm text-muted-foreground">
-          In OpenSEO on your Gateway, open Settings and click Import from
-          self-hosted OpenSEO.
+          In Growbiz10xSEO on your Gateway, open Settings and click Import from
+          self-hosted Growbiz10xSEO.
         </p>
       </Step>
       <Step number={3} title="Paste the code here">
@@ -287,7 +287,7 @@ function MoveDone({ origin }: { origin: string }) {
         target="_blank"
         rel="noreferrer"
       >
-        Open OpenSEO on your Gateway →
+        Open Growbiz10xSEO on your Gateway →
       </a>
     </div>
   );

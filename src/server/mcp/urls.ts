@@ -29,7 +29,7 @@ export function buildGuestSignUpUrl(baseUrl: string, next?: string): string {
 // Follows a buildGuestSignUpUrl link in what the agent tells the user: the
 // claim only happens in the browser that holds the guest's claim cookie.
 export const GUEST_SIGN_UP_NOTE =
-  "They need to open it in the same browser they used to connect OpenSEO: their projects then move to the new account, and this connection keeps working as that account.";
+  "They need to open it in the same browser they used to connect Growbiz10xSEO: their projects then move to the new account, and this connection keeps working as that account.";
 
 // Search Performance hosts the connection card and the data the user came for,
 // so land them there rather than in settings. A guest has no account to

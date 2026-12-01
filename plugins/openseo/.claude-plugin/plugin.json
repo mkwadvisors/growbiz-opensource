@@ -1,16 +1,16 @@
 {
-  "name": "openseo",
-  "displayName": "OpenSEO",
+  "name": "growbiz10xseo",
+  "displayName": "Growbiz10xSEO",
   "version": "1.0.29",
   "description": "Research keywords and competitors, audit sites, track rankings and AI visibility, and use connected Search Console data from your AI assistant.",
   "author": {
-    "name": "OpenSEO",
-    "url": "https://openseo.so"
+    "name": "Growbiz10xSEO",
+    "url": "https://seo.growbiz10x.com"
   },
-  "homepage": "https://openseo.so",
-  "privacyPolicyUrl": "https://openseo.so/privacy",
+  "homepage": "https://seo.growbiz10x.com",
+  "privacyPolicyUrl": "https://seo.growbiz10x.com/privacy",
   "icon": "./assets/icon.png",
-  "repository": "https://github.com/every-app/open-seo",
+  "repository": "https://github.com/mkwadvisors/growbiz-opensource",
   "license": "MIT",
   "keywords": [
     "seo",

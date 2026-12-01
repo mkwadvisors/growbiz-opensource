@@ -153,9 +153,15 @@ export function Sidebar({
         <Link
           to="/"
           onClick={() => setOpenMobile(false)}
-          className="px-1 pb-2 text-base font-semibold text-sidebar-foreground"
+          className="flex items-center gap-2 px-1 pb-2 text-base font-semibold text-sidebar-foreground"
         >
-          OpenSEO
+          <img
+            src="/favicon.png"
+            alt=""
+            aria-hidden="true"
+            className="size-5 shrink-0"
+          />
+          <span>Growbiz10xSEO</span>
         </Link>
         <ProjectSwitcher
           activeProjectId={projectId}
@@ -214,7 +220,7 @@ export function Sidebar({
 
 // Behind an Every App gateway, which owns sign-in, organizations, teams and
 // billing: the sidebar's first row links back to the gateway, and the footer
-// holds help and OpenSEO settings.
+// holds help and Growbiz10xSEO settings.
 const everyApp = isEveryAppClientAuthMode();
 
 /**

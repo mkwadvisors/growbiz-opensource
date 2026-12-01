@@ -3,7 +3,7 @@ name: local-seo
 description: "Audit a Google Business Profile, compare it to local competitors, and map Maps visibility around a location."
 ---
 
-# OpenSEO Local SEO
+# Growbiz10xSEO Local SEO
 
 ## Goal
 
@@ -31,7 +31,7 @@ The project-context tools are free and shared with the app and other agents.
 
 Deliver through the `seo-report` skill, saving with `skill: "local-seo"`. If that skill is not available, say so and stop before writing HTML.
 
-## OpenSEO MCP tools
+## Growbiz10xSEO MCP tools
 
 - `search_local_businesses`: nearby listings, filterable by `minRating`, `minReviews`, and `isClaimed` — use `isClaimed: false` to find unclaimed listings when prospecting. One call with the brand name as `query` and a wide radius returns category, rating, review count, claimed status, coordinates, and `cid` for every location of a chain — usually enough that per-location `get_business_profile` calls are unnecessary.
 - `get_local_serp_results`: the Maps/Local Finder result set near a coordinate. The rows carry `cid` and `place_id` — collect them once and reuse them everywhere below.
@@ -75,7 +75,7 @@ Use the report shape in `seo-report`: the verdict, "What to do", the moves, then
    - **Why**: what the head-to-head and the grid show.
 3. **Head to head**: a table of signal, this business, the best competitor, and the gap. Cover categories, reviews (count, recency, owner replies), hours and profile completeness, claimed status, and the listing's website link. The signals the moves fix are the `pick` rows. For a chain, add a snapshot table with one row per location.
 4. **Maps coverage**: the grid drawn as described in "Drawing the grid" below, its four stat blocks, then what it shows: where visibility drops off, in which direction, who wins there, and which move answers it.
-5. **How this report was made**: opens with the skill link line from `seo-report`, pointing at `https://openseo.so/docs/skills/local-seo` ("OpenSEO Local SEO skill"), then which tools returned what, plus a note reading each missing grid rank against that point's `resultsCount` rather than calling it invisibility.
+5. **How this report was made**: opens with the skill link line from `seo-report`, pointing at `https://openseo.so/docs/skills/local-seo` ("Growbiz10xSEO Local SEO skill"), then which tools returned what, plus a note reading each missing grid rank against that point's `resultsCount` rather than calling it invisibility.
 
 ## Drawing the grid
 

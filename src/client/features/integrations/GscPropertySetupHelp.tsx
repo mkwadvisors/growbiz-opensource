@@ -48,7 +48,7 @@ export function GscPropertySetupHelp({
             Open Search Console ↗
           </a>
           <a
-            href="https://openseo.so/blogs/google-search-console-setup"
+            href="https://growbiz10x.com"
             target="_blank"
             rel="noopener noreferrer"
             className="underline underline-offset-4"

@@ -18,7 +18,7 @@ import {
   type TransferCommand,
 } from "./protocol";
 
-// The self-hosted side of a move to OpenSEO on an Every App Gateway. The
+// The self-hosted side of a move to Growbiz10xSEO on an Every App Gateway. The
 // dialog drives it one step at a time, and each step sends one more part of
 // this install's data to the Gateway install named in the transfer code.
 // Every step is safe to repeat: the Gateway install skips rows, messages and

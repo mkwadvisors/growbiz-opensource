@@ -15,8 +15,8 @@ import {
   getWorkersEnv,
 } from "@/server/lib/runtime-env";
 
-// How OpenSEO reaches the APIs it calls with a key (DataForSEO, Context.dev).
-// Without a DataForSEO key, OpenSEO reaches DataForSEO through treg
+// How Growbiz10xSEO reaches the APIs it calls with a key (DataForSEO, Context.dev).
+// Without a DataForSEO key, Growbiz10xSEO reaches DataForSEO through treg
 // (dataforseo/treg.ts) with TREG_API_TOKEN, on a gateway as anywhere else.
 // Every mode but one holds the keys itself. Behind an Every App gateway
 // (AUTH_MODE=everyapp) the gateway holds them: calls go over the gateway's
@@ -41,10 +41,10 @@ function withHeader(name: string, value: string): typeof fetch {
   };
 }
 
-/** The gateway capabilities OpenSEO calls through its fetch: its API-key providers. */
+/** The gateway capabilities Growbiz10xSEO calls through its fetch: its API-key providers. */
 type GatewayProvider = "dataforseo" | "treg" | "context";
 
-/** What OpenSEO asks about: DataForSEO is reached directly or through treg. */
+/** What Growbiz10xSEO asks about: DataForSEO is reached directly or through treg. */
 type OpenSeoProvider = "dataforseo" | "context";
 
 /**

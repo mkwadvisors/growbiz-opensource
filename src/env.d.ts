@@ -36,7 +36,7 @@ declare namespace Cloudflare {
       | "everyapp";
     BYPASS_EMAIL_VERIFICATION?: string;
 
-    // AUTH_MODE=everyapp: OpenSEO behind an Every App gateway. The deploy
+    // AUTH_MODE=everyapp: Growbiz10xSEO behind an Every App gateway. The deploy
     // (`everyapp deploy`) sets the identity keys, the app id the tokens
     // must name, and the binding through which the gateway calls DataForSEO
     // and OpenRouter with keys only it holds. `everyapp dev` sets the dev

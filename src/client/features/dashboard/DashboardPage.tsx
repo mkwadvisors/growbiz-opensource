@@ -88,7 +88,7 @@ export function DashboardPage({
   const gscConnected = activation.gsc.connected;
   const ga4Connected = activation.ga4.connected;
   const agentConnected = isAgentConnected(activation);
-  // An agent is connected, but no one in the organization has used OpenSEO
+  // An agent is connected, but no one in the organization has used Growbiz10xSEO
   // from one yet.
   const agentNeverUsed =
     activation.mcp.authorizedAt !== null &&

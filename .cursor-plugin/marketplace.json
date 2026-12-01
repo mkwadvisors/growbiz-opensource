@@ -1,15 +1,15 @@
 {
-  "name": "openseo",
+  "name": "growbiz10xseo",
   "owner": {
-    "name": "Every App, Inc",
-    "email": "support@openseo.so"
+    "name": "Growbiz10xSEO",
+    "email": "support@growbiz10x.com"
   },
   "metadata": {
-    "description": "OpenSEO's official plugin marketplace for Grok Bot and Cursor."
+    "description": "Growbiz10xSEO's official plugin marketplace for Grok Bot and Cursor."
   },
   "plugins": [
     {
-      "name": "openseo",
+      "name": "growbiz10xseo",
       "source": "plugins/openseo",
       "description": "SEO made simple. Research keywords and competitors, audit sites, track rankings, and use Search Console data from your agent."
     }

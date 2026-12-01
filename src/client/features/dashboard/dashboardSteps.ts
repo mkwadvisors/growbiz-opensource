@@ -41,13 +41,13 @@ export const setupSteps: {
   {
     id: "mcp",
     label: "Connect your AI agent",
-    detail: "Use OpenSEO inside Claude or your favorite agent.",
+    detail: "Use Growbiz10xSEO inside Claude or your favorite agent.",
     icon: Bot,
     skipLabel: "Skip for now",
   },
   {
     id: "skills",
-    label: "Try OpenSEO skills",
+    label: "Try Growbiz10xSEO skills",
     detail: "Give your agent repeatable SEO workflows.",
     icon: Sparkles,
     skipLabel: "Dismiss",

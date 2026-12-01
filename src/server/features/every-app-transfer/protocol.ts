@@ -3,7 +3,7 @@ import journal from "../../../../drizzle/sqlite/meta/_journal.json";
 import { importRowsSchema } from "@/server/standalone/import-schema";
 import { TransferProblem } from "@/shared/every-app-transfer";
 
-// What a self-hosted install sends to OpenSEO on an Every App Gateway, and
+// What a self-hosted install sends to Growbiz10xSEO on an Every App Gateway, and
 // what that install answers. The secret travels as a Bearer token.
 
 /**

@@ -1,18 +1,18 @@
 {
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
-  "name": "com.everyapp/openseo",
-  "title": "OpenSEO",
+  "name": "com.growbiz10x/growbiz10xseo",
+  "title": "Growbiz10xSEO",
   "description": "Keyword research, site audits, rank tracking and AI visibility for your AI agent.",
   "version": "0.1.27",
-  "websiteUrl": "https://openseo.so",
+  "websiteUrl": "https://seo.growbiz10x.com",
   "repository": {
-    "url": "https://github.com/every-app/open-seo",
+    "url": "https://github.com/mkwadvisors/growbiz-opensource",
     "source": "github"
   },
   "remotes": [
     {
       "type": "streamable-http",
-      "url": "https://app.openseo.so/mcp"
+      "url": "https://seo.growbiz10x.com/mcp"
     }
   ]
 }

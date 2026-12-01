@@ -2,7 +2,7 @@ import { primaryKey, sqliteTable, text } from "drizzle-orm/sqlite-core";
 import { user } from "./better-auth-schema";
 
 // ============================================================================
-// Moving a self-hosted OpenSEO into OpenSEO on an Every App Gateway. An owner
+// Moving a self-hosted Growbiz10xSEO into Growbiz10xSEO on an Every App Gateway. An owner
 // or admin of the Gateway install makes a transfer code; the self-hosted
 // install sends its data here with it. One row per code: making a new code
 // replaces it, and the last step of a move deletes it.

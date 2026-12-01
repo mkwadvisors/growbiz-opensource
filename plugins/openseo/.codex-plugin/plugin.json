@@ -1,13 +1,13 @@
 {
-  "name": "openseo",
+  "name": "growbiz10xseo",
   "version": "1.0.29",
   "description": "Research keywords and competitors, audit sites, track rankings and AI visibility, and use connected Search Console data from your AI assistant.",
   "author": {
-    "name": "OpenSEO",
-    "url": "https://openseo.so"
+    "name": "Growbiz10xSEO",
+    "url": "https://seo.growbiz10x.com"
   },
-  "homepage": "https://openseo.so",
-  "repository": "https://github.com/every-app/open-seo",
+  "homepage": "https://seo.growbiz10x.com",
+  "repository": "https://github.com/mkwadvisors/growbiz-opensource",
   "license": "MIT",
   "keywords": [
     "seo",
@@ -23,10 +23,10 @@
   "skills": "./skills/",
   "mcpServers": "./.mcp.json",
   "interface": {
-    "displayName": "OpenSEO",
+    "displayName": "Growbiz10xSEO",
     "shortDescription": "SEO made simple.",
-    "longDescription": "Get found on Google and recommended by AI.\n\nWith the OpenSEO plugin, ChatGPT can use SEO data and your saved project context to give advice tailored to your business.\n\nResearch keywords, analyze competitors and backlinks, run technical site audits, and track AI visibility directly in ChatGPT.",
-    "developerName": "OpenSEO",
+    "longDescription": "Get found on Google and recommended by AI.\n\nWith the Growbiz10xSEO plugin, ChatGPT can use SEO data and your saved project context to give advice tailored to your business.\n\nResearch keywords, analyze competitors and backlinks, run technical site audits, and track AI visibility directly in ChatGPT.",
+    "developerName": "Growbiz10xSEO",
     "category": "Productivity",
     "capabilities": [
       "Keyword research",
@@ -34,9 +34,9 @@
       "Site audits",
       "Search Console"
     ],
-    "websiteURL": "https://openseo.so",
-    "privacyPolicyURL": "https://openseo.so/privacy",
-    "termsOfServiceURL": "https://openseo.so/terms-and-conditions",
+    "websiteURL": "https://seo.growbiz10x.com",
+    "privacyPolicyURL": "https://seo.growbiz10x.com/privacy",
+    "termsOfServiceURL": "https://seo.growbiz10x.com/terms-and-conditions",
     "defaultPrompt": [
       "Research keywords for my site and shortlist the best opportunities.",
       "Audit my site and give me a one-page report with a single next action.",
@@ -44,7 +44,7 @@
       "Suggest prompts to track in AI answers for my business and show me the cost.",
       "Which sources and competitors appear in my saved AI answers?"
     ],
-    "supportURL": "https://openseo.so/support",
+    "supportURL": "https://seo.growbiz10x.com/support",
     "composerIcon": "./assets/icon.png",
     "logo": "./assets/icon.png"
   }

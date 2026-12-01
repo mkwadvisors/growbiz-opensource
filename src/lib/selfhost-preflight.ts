@@ -230,7 +230,7 @@ function checkOptionalFeatures(env: EnvRecord, items: PreflightItem[]): void {
       name: "Search Console",
       level: "info",
       message:
-        "Held by the Every App gateway: an owner or admin adds a Google OAuth client once (pasted in Manage workspace → Providers, or `pnpm everyapp secret set GOOGLE_WORKSPACE_CLIENT_ID GOOGLE_WORKSPACE_CLIENT_SECRET`; redirect URI https://<gateway>/connect/google-workspace/callback), and Search Console and Analytics connect through it. OpenSEO's own Google client and callbacks are off in this mode.",
+        "Held by the Every App gateway: an owner or admin adds a Google OAuth client once (pasted in Manage workspace → Providers, or `pnpm everyapp secret set GOOGLE_WORKSPACE_CLIENT_ID GOOGLE_WORKSPACE_CLIENT_SECRET`; redirect URI https://<gateway>/connect/google-workspace/callback), and Search Console and Analytics connect through it. Growbiz10xSEO's own Google client and callbacks are off in this mode.",
     });
   } else if (clientId || clientSecret) {
     if (!clientId || !clientSecret) {

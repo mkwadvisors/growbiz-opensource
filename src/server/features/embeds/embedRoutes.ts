@@ -25,7 +25,7 @@ import {
 // the data endpoint the page calls, which runs the same MCP tools as the
 // link's creator, for the link's project only.
 
-const DEAD_LINK_BODY = "This OpenSEO embed link isn't active.";
+const DEAD_LINK_BODY = "This Growbiz10xSEO embed link isn't active.";
 
 /**
  * Framable by any site: the page and its data are read-only, so there is no

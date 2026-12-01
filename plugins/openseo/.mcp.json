@@ -1,8 +1,8 @@
 {
   "mcpServers": {
-    "openseo": {
+    "growbiz10xseo": {
       "type": "http",
-      "url": "https://app.openseo.so/mcp"
+      "url": "https://seo.growbiz10x.com/mcp"
     }
   }
 }

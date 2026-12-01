@@ -41,6 +41,8 @@ import { handleOperatorRequest } from "@/server/standalone/admin";
 import { handleImport, isLegacyImportActive } from "@/server/standalone/import";
 import { EVERY_APP_TRANSFER_PATH } from "@/server/features/every-app-transfer/protocol";
 import { hasOperatorSecret } from "@/server/standalone/operator-auth";
+import { LEAD_MCP_ROUTE } from "@/server/features/lead-magnet/config";
+import { maybeHandleLeadOAuthRequest } from "@/server/features/lead-magnet/oauth/leadOAuthHandler";
 
 const startHandler = createStartHandler(defaultStreamHandler);
 
@@ -51,7 +53,7 @@ const startHandler = createStartHandler(defaultStreamHandler);
 // The Content-Security-Policy goes on HTML documents that carry no policy of
 // their own, so a route that sets its own stricter CSP keeps it (two CSP
 // headers intersect, so adding a second could only confuse things). What is
-// enforced is ENFORCED_CSP. OpenSEO Cloud also sends the full policy
+// enforced is ENFORCED_CSP. Growbiz10xSEO Cloud also sends the full policy
 // report-only (csp.ts); the nonce it names reaches the document's inline
 // scripts through the router (router.tsx).
 async function appFetch(request: Request): Promise<Response> {
@@ -162,7 +164,7 @@ function fetch(
   );
 }
 
-// AUTH_MODE=everyapp: OpenSEO is private behind an Every App gateway, which
+// AUTH_MODE=everyapp: Growbiz10xSEO is private behind an Every App gateway, which
 // signs the person's identity onto every request it forwards. Fail closed on
 // anything else before routing, then resolve users per request as the other
 // modes do. Gateway calls made while serving the request forward its
@@ -232,6 +234,21 @@ async function handleAppRequest(
     return import("@/server/features/ai-visibility/services/aiVisibilityExport").then(
       ({ handleAiVisibilityDownload }) =>
         handleAiVisibilityDownload(publicRequest),
+    );
+  }
+
+  // Public ChatGPT Lead-Magnet MCP & isolated OAuth 2.1 endpoints.
+  // Handled before the agency OAuth provider so leads never touch agency workspaces.
+  const leadOAuthResponse = await maybeHandleLeadOAuthRequest(
+    publicRequest,
+    pathname,
+  );
+  if (leadOAuthResponse) return leadOAuthResponse;
+
+  if (pathname === LEAD_MCP_ROUTE) {
+    return import("@/server/features/lead-magnet/mcp/leadMcpTransport").then(
+      ({ handleLeadMagnetMcpRequest }) =>
+        handleLeadMagnetMcpRequest(publicRequest),
     );
   }
 

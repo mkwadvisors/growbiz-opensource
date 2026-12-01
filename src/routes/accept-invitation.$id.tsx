@@ -47,7 +47,7 @@ function SignedOutInvitationCard({ invitationId }: { invitationId: string }) {
   return (
     <AuthPageCard title="You&rsquo;re invited">
       <p className="text-sm text-muted-foreground">
-        You&rsquo;ve been invited to join an organization on OpenSEO. Sign in
+        You&rsquo;ve been invited to join an organization on Growbiz10xSEO. Sign in
         with the email address that received the invitation, or create an
         account with it, to accept.
       </p>
@@ -240,7 +240,7 @@ function InvitationCard({
         <span className="font-medium">
           {invitationQuery.data.organizationName}
         </span>{" "}
-        on OpenSEO.
+        on Growbiz10xSEO.
       </p>
       {actionError ? (
         <Alert variant="destructive">

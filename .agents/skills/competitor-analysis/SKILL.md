@@ -3,7 +3,7 @@ name: competitor-analysis
 description: "Analyze one competitor's organic footprint, ranking keywords, content themes, backlinks, and gaps."
 ---
 
-# OpenSEO Competitor Analysis
+# Growbiz10xSEO Competitor Analysis
 
 ## Goal
 
@@ -31,7 +31,7 @@ The project-context tools are free and shared with the app and other agents.
 
 Deliver through the `seo-report` skill, saving with `skill: "competitor-analysis"`. If that skill is not available, say so and stop before writing HTML.
 
-## OpenSEO MCP tools
+## Growbiz10xSEO MCP tools
 
 - `get_domain_overview`: baseline organic traffic and keyword count.
 - `get_search_console_performance`: when comparing to the user's own domain and Search Console is connected, use it as the first-party baseline (real clicks/impressions/CTR/position) instead of estimating the user's own performance from third-party data.
@@ -81,7 +81,7 @@ Use the report shape in `seo-report`: the verdict, "What to do", the moves, then
 3. **Snapshot**: a table of the competitor's organic footprint (traffic estimate, keyword count, referring domains), with the user's domain as a second row when comparing. One line above it on what the gap means.
 4. **Keyword themes**: Theme | Example keywords | Est. searches a month | Do you compete?. The themes the moves act on are the `pick` rows. A bar chart when a few themes dominate the footprint.
 5. **What they do well**: one table: Pattern | Evidence | What it means for you. Content patterns and authority go here, each ending in a decision: match it, beat it, or leave it.
-6. **How this report was made**: opens with the skill link line from `seo-report`, pointing at `https://openseo.so/docs/skills/competitor-analysis` ("OpenSEO Competitor Analysis skill"), then which tools reported what, and what you checked yourself.
+6. **How this report was made**: opens with the skill link line from `seo-report`, pointing at `https://openseo.so/docs/skills/competitor-analysis` ("Growbiz10xSEO Competitor Analysis skill"), then which tools reported what, and what you checked yourself.
 
 ## Guardrails
 

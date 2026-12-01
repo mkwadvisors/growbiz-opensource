@@ -4,7 +4,7 @@ import { isHostedAuthMode } from "@/lib/auth-mode";
 import { handleCspReport } from "@/server/lib/csp";
 
 // Where browsers post what the report-only Content-Security-Policy would have
-// blocked (src/server/lib/csp.ts). Only OpenSEO Cloud sends that policy.
+// blocked (src/server/lib/csp.ts). Only Growbiz10xSEO Cloud sends that policy.
 export const Route = createFileRoute("/api/csp-report")({
   server: {
     handlers: {

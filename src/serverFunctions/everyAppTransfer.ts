@@ -14,7 +14,7 @@ import { getOptionalEnvValue } from "@/server/lib/runtime-env";
 import { getPublicOrigin } from "@/server/mcp/public-origin";
 import { requireAuthenticatedContext } from "@/serverFunctions/middleware";
 
-// Moving a self-hosted OpenSEO into OpenSEO on an Every App Gateway. The
+// Moving a self-hosted Growbiz10xSEO into Growbiz10xSEO on an Every App Gateway. The
 // Gateway install makes the transfer code; the self-hosted install sends.
 
 async function authMode() {

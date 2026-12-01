@@ -41,7 +41,7 @@ export const Route = createRootRoute({
   head: () => ({
     meta: [
       {
-        title: "OpenSEO",
+        title: "Growbiz10xSEO",
       },
       {
         charSet: "utf-8",

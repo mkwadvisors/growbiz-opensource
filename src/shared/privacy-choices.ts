@@ -126,8 +126,8 @@ export function hasGlobalPrivacyControl(): boolean {
 
 function cookieDomainAttribute(): string {
   const host = location.hostname;
-  return host === "openseo.so" || host.endsWith(".openseo.so")
-    ? "; Domain=openseo.so"
+  return host === "growbiz10x.com" || host.endsWith(".growbiz10x.com")
+    ? "; Domain=growbiz10x.com"
     : "";
 }
 

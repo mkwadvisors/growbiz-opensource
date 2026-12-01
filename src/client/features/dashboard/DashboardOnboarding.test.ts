@@ -50,7 +50,7 @@ describe("dashboard onboarding visibility", () => {
   });
 
   it("shows the skills step only once an agent is connected, and hides the checklist once dismissed", () => {
-    expect(renderChecklist(fresh)).not.toContain("Try OpenSEO skills");
+    expect(renderChecklist(fresh)).not.toContain("Try Growbiz10xSEO skills");
 
     const allOtherStepsComplete: DashboardActivation = {
       ...fresh,
@@ -63,7 +63,7 @@ describe("dashboard onboarding visibility", () => {
     };
 
     expect(renderChecklist(allOtherStepsComplete)).toContain(
-      "Try OpenSEO skills",
+      "Try Growbiz10xSEO skills",
     );
     expect(
       renderChecklist({

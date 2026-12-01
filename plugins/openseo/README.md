@@ -1,8 +1,8 @@
-# OpenSEO for Grok Bot and Cursor
+# Growbiz10xSEO for Grok Bot and Cursor
 
 SEO made simple.
 
-OpenSEO gives your agent real SEO data and guided workflows, so its advice is grounded in your website instead of generic recommendations.
+Growbiz10xSEO gives your agent real SEO data and guided workflows, so its advice is grounded in your website instead of generic recommendations.
 
 ## What you can do
 
@@ -14,15 +14,15 @@ OpenSEO gives your agent real SEO data and guided workflows, so its advice is gr
 - Work with Google Search Console and Analytics data
 - Research AI prompts and track brand mentions, citations, and competitors
 
-The plugin includes twelve skills that guide your agent through complete SEO workflows, plus the hosted OpenSEO MCP server for live data and project management.
+The plugin includes twelve skills that guide your agent through complete SEO workflows, plus the hosted Growbiz10xSEO MCP server for live data and project management.
 
 ## Connect
 
-Install OpenSEO from the Grok Bot or Cursor marketplace. The first time your agent uses an OpenSEO tool, follow the OAuth prompt to sign in and approve the connection. There is no API key to configure.
+Install Growbiz10xSEO from the Grok Bot or Cursor marketplace. The first time your agent uses an Growbiz10xSEO tool, follow the OAuth prompt to sign in and approve the connection. There is no API key to configure.
 
-To check the connection without using credits, ask: "Use OpenSEO to check my connection and list my projects."
+To check the connection without using credits, ask: "Use Growbiz10xSEO to check my connection and list my projects."
 
-You need an OpenSEO account. The plugin package is free and open source. Hosted OpenSEO plans and usage credits are described at [openseo.so/pricing](https://openseo.so/pricing), and OpenSEO can also be [self-hosted](https://github.com/every-app/open-seo#self-hosting).
+You need an Growbiz10xSEO account. The plugin package is free and open source. Hosted Growbiz10xSEO plans and usage credits are described at [openseo.so/pricing](https://openseo.so/pricing), and Growbiz10xSEO can also be [self-hosted](https://github.com/every-app/open-seo#self-hosting).
 
 ## Try it
 
@@ -50,7 +50,7 @@ You need an OpenSEO account. The plugin package is free and open source. Hosted 
 
 ## Links
 
-- [OpenSEO](https://openseo.so)
+- [Growbiz10xSEO](https://openseo.so)
 - [MCP documentation](https://openseo.so/docs/mcp)
 - [Privacy policy](https://openseo.so/privacy)
 - [Terms](https://openseo.so/terms-and-conditions)

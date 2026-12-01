@@ -154,11 +154,11 @@ export function ResultsView({
             to allow the{" "}
             <a
               className="underline underline-offset-4"
-              href="https://openseo.so/docs/crawler"
+              href="https://growbiz10x.com"
               target="_blank"
               rel="noreferrer"
             >
-              OpenSEO-Audit crawler
+              Growbiz10xSEO-Audit crawler
             </a>
             .
           </AlertDescription>

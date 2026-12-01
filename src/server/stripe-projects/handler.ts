@@ -29,7 +29,7 @@ const SERVICES = [
   {
     id: API_SERVICE_ID,
     description:
-      "OpenSEO MCP server and API key for SEO research: keyword data, SERPs, backlinks, rank tracking, site audits and AI visibility. New accounts start with free credits. Paid plans and credit top-ups are billed by OpenSEO at https://openseo.so/pricing.",
+      "Growbiz10xSEO MCP server and API key for SEO research: keyword data, SERPs, backlinks, rank tracking, site audits and AI visibility. New accounts start with free credits. Paid plans and credit top-ups are billed by Growbiz10xSEO at https://growbiz10x.com",
     categories: ["search", "analytics", "ai"],
     pricing: { type: "free" },
     kind: "deployable",

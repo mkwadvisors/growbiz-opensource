@@ -17,7 +17,7 @@ const FETCH_TIMEOUT_MS = 10_000;
 // Covers chains like https://apex -> http://www -> https://www.
 const MAX_REDIRECTS = 3;
 const MAX_RESPONSE_BYTES = 2_000_000;
-const USER_AGENT = "OpenSEO-Onboarding/1.0 (+https://openseo.so)";
+const USER_AGENT = "Growbiz10xSEO-Onboarding/1.0 (+https://seo.growbiz10x.com)";
 
 type ScrapedPage = {
   url: string;

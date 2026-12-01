@@ -1,4 +1,4 @@
-// Moving a self-hosted OpenSEO into OpenSEO on an Every App Gateway. The
+// Moving a self-hosted Growbiz10xSEO into Growbiz10xSEO on an Every App Gateway. The
 // Gateway install shows a transfer code, its address plus a one-time secret,
 // and the self-hosted install sends its data there with it.
 

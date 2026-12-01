@@ -6,7 +6,7 @@ const DEAD_GRANT_REASONS = new Set([
   "refresh_token_mismatch",
 ]);
 const REAUTHORIZE_DESCRIPTION =
-  "Your OpenSEO sign-in has expired or was revoked. Reconnect OpenSEO in your agent and approve the sign-in again: https://openseo.so/docs/agent-setup";
+  "Your Growbiz10xSEO sign-in has expired or was revoked. Reconnect Growbiz10xSEO in your agent and approve the sign-in again: https://growbiz10x.com";
 
 export function handleOAuthError(error: {
   code: string;

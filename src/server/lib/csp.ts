@@ -26,7 +26,7 @@ function posthogSources(posthogHost: string | undefined) {
 }
 
 /**
- * The full policy for OpenSEO Cloud's app documents, sent report-only: the
+ * The full policy for Growbiz10xSEO Cloud's app documents, sent report-only: the
  * browser blocks nothing and posts what it would have blocked to
  * CSP_REPORT_PATH. It is the enforced policy plus everything a page may load:
  * - scripts: the app's own files, the inline scripts carrying this response's

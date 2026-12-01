@@ -56,7 +56,7 @@ function WidgetBody({ host }: { host: WidgetHost }) {
       {!snapshot && !host.error ? (
         <div role="status" aria-busy="true" className="space-y-3">
           <span className="text-sm text-muted-foreground">
-            Loading OpenSEO results…
+            Loading Growbiz10xSEO results…
           </span>
           <Skeleton className="h-10" />
           <Skeleton className="h-24" />
@@ -70,7 +70,7 @@ function WidgetBody({ host }: { host: WidgetHost }) {
       ) : snapshot ? (
         <p role="alert">
           {host.conversation
-            ? "Could not read these results. Ask your assistant to run the OpenSEO tool again."
+            ? "Could not read these results. Ask your assistant to run the Growbiz10xSEO tool again."
             : "Could not read these results. Refresh to try again."}
         </p>
       ) : null}
@@ -91,14 +91,14 @@ function McpWidget() {
   return (
     <main className="space-y-4 p-4">
       <header className="flex flex-wrap items-center justify-between gap-2 border-b border-border pb-3">
-        <span className="font-medium">OpenSEO</span>
+        <span className="font-medium">Growbiz10xSEO</span>
         {appUrl && (
           <Button
             variant="ghost"
             disabled={!host.isConnected || host.busy}
             onClick={() => host.open(appUrl)}
           >
-            Open in OpenSEO
+            Open in Growbiz10xSEO
             <ExternalLink />
           </Button>
         )}
@@ -128,7 +128,7 @@ function EmbedWidgets({ page }: { page: EmbedPage }) {
   return (
     <main className="space-y-8 p-4">
       <header className="flex flex-wrap items-center justify-between gap-2 border-b border-border pb-3">
-        <span className="font-medium">OpenSEO</span>
+        <span className="font-medium">Growbiz10xSEO</span>
         <Button variant="ghost" onClick={() => window.location.reload()}>
           <RefreshCw />
           Refresh

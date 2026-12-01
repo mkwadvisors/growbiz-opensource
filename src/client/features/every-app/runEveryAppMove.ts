@@ -37,17 +37,17 @@ class MoveStoppedError extends Error {
 function problemMessage({ problem }: MoveFailure) {
   switch (problem) {
     case TransferProblem.InvalidCode:
-      return "That isn't a transfer code. Copy it again from OpenSEO on your Gateway.";
+      return "That isn't a transfer code. Copy it again from Growbiz10xSEO on your Gateway.";
     case TransferProblem.CodeRejected:
       return "This code expired, was used or was replaced. Make a new one and try again.";
     case TransferProblem.VersionMismatch:
-      return "This install and your Gateway run different OpenSEO versions. Update both to the latest release, then try again.";
+      return "This install and your Gateway run different Growbiz10xSEO versions. Update both to the latest release, then try again.";
     case TransferProblem.RunningWork:
       return "An audit or check is still running here. Try again once it finishes.";
     case TransferProblem.MultipleOrganizations:
       return "This install has more than one organization, and a move can only take one.";
     case TransferProblem.Unreachable:
-      return "Couldn't reach OpenSEO on your Gateway. Check it's installed and up to date, then try again.";
+      return "Couldn't reach Growbiz10xSEO on your Gateway. Check it's installed and up to date, then try again.";
   }
 }
 

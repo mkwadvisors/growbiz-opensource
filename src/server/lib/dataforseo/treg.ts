@@ -1,7 +1,7 @@
 import { AppError } from "@/server/lib/errors";
 
 // treg (https://treg.to) resells DataForSEO per call from a prepaid balance,
-// so a self-hoster can run OpenSEO without a DataForSEO account. It serves
+// so a self-hoster can run Growbiz10xSEO without a DataForSEO account. It serves
 // the DataForSEO endpoints in its catalog under its own base URL and relays
 // request and response bodies unchanged, so only the base URL and the auth
 // header change.
@@ -27,7 +27,7 @@ function tregUrlFor(dataforseoUrl: string): string {
 // go through the DataForSEO error ladder instead (retry later).
 const TREG_REFUSAL_STATUSES = new Set([401, 402, 403, 404]);
 
-/** A refusal treg made itself (one of TREG_REFUSAL_STATUSES), as OpenSEO's error. */
+/** A refusal treg made itself (one of TREG_REFUSAL_STATUSES), as Growbiz10xSEO's error. */
 async function tregRefusalError(response: Response, path: string) {
   // treg's refusals are JSON with a `detail`: a sentence, or an object with
   // an `error` and what to do about it. Kept whole for the server log.
@@ -70,7 +70,7 @@ async function tregRefusalError(response: Response, path: string) {
  * A fetch that takes DataForSEO URLs and serves them through treg, sent with
  * `tregFetch`, which puts a treg token on the call: the deployment's own, or
  * on an Every App gateway the gateway's. treg's own refusals (a bad token, an
- * empty balance, a path it doesn't serve) come back as OpenSEO errors;
+ * empty balance, a path it doesn't serve) come back as Growbiz10xSEO errors;
  * DataForSEO's answers pass through unchanged.
  */
 export function createTregDataforseoFetch(

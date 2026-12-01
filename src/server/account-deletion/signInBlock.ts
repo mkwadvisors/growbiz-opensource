@@ -18,6 +18,6 @@ export async function assertNotScheduledForDeletion(userId: string) {
   if (!request) return;
   throw new APIError("BAD_REQUEST", {
     code: ACCOUNT_DELETION_SCHEDULED_ERROR,
-    message: `This account is scheduled for deletion on ${formatDeletionDate(request.deleteAfter)}. To keep it, email support@openseo.so before then.`,
+    message: `This account is scheduled for deletion on ${formatDeletionDate(request.deleteAfter)}. To keep it, email support@growbiz10x.com before then.`,
   });
 }

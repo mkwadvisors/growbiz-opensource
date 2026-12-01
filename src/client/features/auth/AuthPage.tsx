@@ -227,7 +227,7 @@ export function AuthPageCard({
       <div className="space-y-3 text-center">
         <img
           src="/transparent-logo.png"
-          alt="OpenSEO"
+          alt="Growbiz10xSEO"
           className="mx-auto size-10 rounded-lg"
         />
         <div>

@@ -96,7 +96,7 @@ export async function displayWidgetResult(
     );
   }
   const result = mcpResponse({
-    text: "Showing the saved OpenSEO results.",
+    text: "Showing the saved Growbiz10xSEO results.",
     meta: { projectId: args.projectId },
     structuredContent: { displayed: true, resultId: args.resultId },
   });

@@ -189,7 +189,7 @@ export class SamChatAgent extends Think {
     await this.ctx.storage.deleteAll();
   }
 
-  // A move to OpenSEO on an Every App Gateway reads the conversation here and
+  // A move to Growbiz10xSEO on an Every App Gateway reads the conversation here and
   // adds it to the same session there. Server RPC only: neither is
   // @callable, so clients can't reach them.
   // The messages go as JSON text: RPC can't type UIMessage[].
@@ -282,7 +282,7 @@ export class SamChatAgent extends Think {
     return withPgClient(async () => {
       const ctx = await this.loadSamContext();
       if (!ctx) {
-        return "You are SAM, the SEO agent inside OpenSEO. This chat session no longer exists; tell the user to start a new chat.";
+        return "You are SAM, the SEO agent inside Growbiz10xSEO. This chat session no longer exists; tell the user to start a new chat.";
       }
       const context = await ProjectContextService.getProjectContext(
         ctx.project.id,
@@ -377,7 +377,7 @@ export class SamChatAgent extends Think {
 
       const baseUrl =
         (await this.ctx.storage.get<string>(PUBLIC_ORIGIN_KEY)) ??
-        "https://app.openseo.so";
+        "https://seo.growbiz10x.com";
       // Delegated/self-host orgs have no member rows — implicit owner. With
       // real accounts (hosted and password modes) a missing member row means the
       // user was removed from the workspace; fail closed instead of letting
