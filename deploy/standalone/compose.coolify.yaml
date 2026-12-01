@@ -2,7 +2,7 @@ name: openseo-standalone
 x-app: &app
   image: growbiz10xseo-standalone:local
   build:
-    context: ../..
+    context: .
     dockerfile: deploy/standalone/Dockerfile
 x-storage: &storage
   CELLD_BUCKET: openseo
