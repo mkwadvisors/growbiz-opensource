@@ -148,7 +148,10 @@ function McpDocsPage() {
             1. How to Connect
           </h2>
           <div className="grid gap-4 sm:grid-cols-2">
-            <div className="rounded-lg border border-border bg-card p-4">
+            <div
+              id="connect-claude"
+              className="rounded-lg border border-border bg-card p-4"
+            >
               <h3 className="font-semibold text-foreground">Claude</h3>
               <ol className="mt-2 list-decimal space-y-1.5 pl-4 text-xs">
                 <li>
@@ -165,7 +168,10 @@ function McpDocsPage() {
                 </li>
               </ol>
             </div>
-            <div className="rounded-lg border border-border bg-card p-4">
+            <div
+              id="connect-chatgpt"
+              className="rounded-lg border border-border bg-card p-4"
+            >
               <h3 className="font-semibold text-foreground">
                 ChatGPT &amp; Other MCP Clients
               </h3>
