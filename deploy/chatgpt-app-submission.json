@@ -68,6 +68,54 @@
         "destructive_justification": "Does not delete, overwrite, publish, or perform any irreversible action."
       }
     },
+    "compare_competitor_onpage": {
+      "annotations": {
+        "readOnlyHint": true,
+        "openWorldHint": true,
+        "destructiveHint": false
+      },
+      "justifications": {
+        "read_only_justification": "Fetches public homepage HTML, robots.txt, sitemap, and llms.txt for two domains to produce a side-by-side comparison without modifying external state.",
+        "open_world_justification": "Reads public website pages to compute comparative SEO and AI-readiness scores.",
+        "destructive_justification": "Does not modify, delete, or publish any data."
+      }
+    },
+    "crawl_top_pages": {
+      "annotations": {
+        "readOnlyHint": true,
+        "openWorldHint": true,
+        "destructiveHint": false
+      },
+      "justifications": {
+        "read_only_justification": "Samples up to 5 public URLs from the site's sitemap or homepage links to check HTTP status, headings, word count, and Schema.",
+        "open_world_justification": "Reads up to 5 public web pages without mutating external state.",
+        "destructive_justification": "Does not modify, delete, or publish any data."
+      }
+    },
+    "check_page_seo": {
+      "annotations": {
+        "readOnlyHint": true,
+        "openWorldHint": true,
+        "destructiveHint": false
+      },
+      "justifications": {
+        "read_only_justification": "Fetches a single public page URL to audit its on-page SEO and AI-readiness signals.",
+        "open_world_justification": "Reads one public web page without modifying external state.",
+        "destructive_justification": "Does not modify, delete, or publish any data."
+      }
+    },
+    "get_starter_fix_preview": {
+      "annotations": {
+        "readOnlyHint": true,
+        "openWorldHint": true,
+        "destructiveHint": false
+      },
+      "justifications": {
+        "read_only_justification": "Reads public homepage metadata and returns copy-pasteable starter llms.txt and Organization JSON-LD snippets.",
+        "open_world_justification": "Reads public homepage metadata without modifying the website.",
+        "destructive_justification": "Does not modify, delete, or publish any data."
+      }
+    },
     "request_raas_review": {
       "annotations": {
         "readOnlyHint": false,

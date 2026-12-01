@@ -915,3 +915,565 @@ export async function runHomepageCheck(
     };
   }
 }
+
+export interface SinglePageAuditResult {
+  url: string;
+  finalUrl: string;
+  domain: string;
+  reachable: boolean;
+  httpStatus: number | null;
+  responseTimeMs: number | null;
+  htmlSizeKb: number;
+  score: number;
+  grade: string;
+  title: string | null;
+  titleLength: number;
+  metaDescription: string | null;
+  metaDescriptionLength: number;
+  h1Count: number;
+  firstH1: string | null;
+  h2Count: number;
+  h3Count: number;
+  topHeadings: string[];
+  wordCount: number;
+  isLikelyJsRendered: boolean;
+  totalImages: number;
+  imagesMissingAlt: number;
+  internalLinks: number;
+  externalLinks: number;
+  hasCanonical: boolean;
+  hasNoindex: boolean;
+  hasOgTags: boolean;
+  hasJsonLdSchema: boolean;
+  schemaTypes: string[];
+  topIssues: AuditFinding[];
+  totalIssuesFound: number;
+  error?: string;
+}
+
+function gradeFrom85(score: number): string {
+  const pct = (score / 85) * 100;
+  if (pct >= 85) return "A";
+  if (pct >= 70) return "B";
+  if (pct >= 55) return "C";
+  if (pct >= 40) return "D";
+  return "F";
+}
+
+export async function runSinglePageAudit(
+  rawUrl: string,
+): Promise<SinglePageAuditResult> {
+  const withProto = /^https?:\/\//i.test(rawUrl.trim())
+    ? rawUrl.trim()
+    : `https://${rawUrl.trim()}`;
+  const parsedUrl = new URL(withProto);
+  const domain = parsedUrl.hostname.toLowerCase().replace(/^www\./, "");
+
+  try {
+    const page = await fetchWithRedirects(
+      parsedUrl.href,
+      FETCH_TIMEOUT_MS,
+      MAX_HTML_BYTES,
+    );
+    const htmlSizeKb = Math.round((page.bytes / 1024) * 10) / 10;
+    const parsed = parseHomepageHtml(page.text, domain);
+    const isLikelyJsRendered = parsed.wordCount < 60 && htmlSizeKb > 5;
+    const findings: AuditFinding[] = [];
+    let score = 85;
+
+    if (page.status >= 400) {
+      score -= 30;
+      findings.push({
+        severity: "critical",
+        category: "Technical & Crawlability",
+        title: `Page returned HTTP ${page.status}`,
+        detail: "Broken or inaccessible URL wastes crawl budget and loses buyer traffic.",
+        fix: "Restore the page or 301-redirect it to the closest live service page.",
+      });
+    }
+    if (parsed.hasNoindex) {
+      score -= 25;
+      findings.push({
+        severity: "critical",
+        category: "Technical & Crawlability",
+        title: "Page has robots noindex tag",
+        detail: "Blocked from appearing in Google Search and AI citations.",
+        fix: "Remove noindex if this is a public money/landing page.",
+      });
+    }
+    if (!parsed.title) {
+      score -= 10;
+      findings.push({
+        severity: "critical",
+        category: "On-Page SEO",
+        title: "Missing <title> tag",
+        detail: "No search headline defined for this page.",
+        fix: "Add a 45–60 char title targeting the page's primary commercial keyword.",
+      });
+    } else if (parsed.titleLength < 25 || parsed.titleLength > 65) {
+      score -= 4;
+      findings.push({
+        severity: "medium",
+        category: "On-Page SEO",
+        title: `Title length suboptimal (${parsed.titleLength} chars)`,
+        detail: `Current: "${parsed.title}".`,
+        fix: "Refine to 45–60 chars with target service keyword + benefit.",
+      });
+    }
+    if (!parsed.metaDescription) {
+      score -= 7;
+      findings.push({
+        severity: "high",
+        category: "On-Page SEO",
+        title: "Missing meta description",
+        detail: "Search engines will pull arbitrary text, hurting click-through rate.",
+        fix: "Write a 140–160 char description with clear offer and CTA.",
+      });
+    }
+    if (parsed.h1Count === 0) {
+      score -= 8;
+      findings.push({
+        severity: "high",
+        category: "On-Page SEO",
+        title: "Missing <h1> heading",
+        detail: "No primary heading signal found for this landing page.",
+        fix: "Add one clear H1 aligned with buyer search intent.",
+      });
+    } else if (parsed.h1Count > 1) {
+      score -= 3;
+      findings.push({
+        severity: "medium",
+        category: "On-Page SEO",
+        title: `Multiple <h1> tags (${parsed.h1Count})`,
+        detail: "Multiple H1 headings blur topical focus.",
+        fix: "Keep a single H1 and demote secondary headings to H2.",
+      });
+    }
+    if (isLikelyJsRendered) {
+      score -= 12;
+      findings.push({
+        severity: "high",
+        category: "Content & Media",
+        title: `Minimal server-rendered HTML (${parsed.wordCount} words)`,
+        detail: "AI crawlers often skip JS execution and see an almost empty page.",
+        fix: "Pre-render or server-render core landing page copy.",
+      });
+    } else if (parsed.wordCount < 300) {
+      score -= 8;
+      findings.push({
+        severity: "high",
+        category: "Content & Media",
+        title: `Thin landing page copy (${parsed.wordCount} words)`,
+        detail: "Too thin to outrank competitors or give AI engines quotable facts.",
+        fix: "Expand with concrete deliverables, proof/case studies, and buyer FAQs.",
+      });
+    }
+    if (!parsed.hasJsonLdSchema) {
+      score -= 7;
+      findings.push({
+        severity: "high",
+        category: "AI & Social Readiness",
+        title: "No JSON-LD structured data on this page",
+        detail: "Missing Service/Product/FAQPage schema limits rich snippets and AI citations.",
+        fix: "Add Service + FAQPage JSON-LD schema tailored to this page.",
+      });
+    }
+    if (!parsed.hasCanonical) {
+      score -= 3;
+      findings.push({
+        severity: "medium",
+        category: "Technical & Crawlability",
+        title: "Missing canonical link tag",
+        detail: "Could split ranking equity across query-string URLs.",
+        fix: `Add <link rel="canonical" href="${page.finalUrl}" />.`,
+      });
+    }
+    if (parsed.totalImages > 0 && parsed.imagesMissingAlt > 0) {
+      score -= 4;
+      findings.push({
+        severity: "medium",
+        category: "Content & Media",
+        title: `${parsed.imagesMissingAlt}/${parsed.totalImages} images missing alt text`,
+        detail: "Reduces accessibility and contextual relevance.",
+        fix: "Add descriptive alt attributes to key visuals.",
+      });
+    }
+
+    const finalScore = Math.max(0, score);
+    const severityRank = { critical: 0, high: 1, medium: 2, pass: 3 };
+    findings.sort((a, b) => severityRank[a.severity] - severityRank[b.severity]);
+
+    return {
+      url: parsedUrl.href,
+      finalUrl: page.finalUrl,
+      domain,
+      reachable: page.status > 0 && page.status < 500,
+      httpStatus: page.status,
+      responseTimeMs: page.elapsedMs,
+      htmlSizeKb,
+      score: finalScore,
+      grade: gradeFrom85(finalScore),
+      title: parsed.title,
+      titleLength: parsed.titleLength,
+      metaDescription: parsed.metaDescription,
+      metaDescriptionLength: parsed.metaDescriptionLength,
+      h1Count: parsed.h1Count,
+      firstH1: parsed.firstH1,
+      h2Count: parsed.h2Count,
+      h3Count: parsed.h3Count,
+      topHeadings: parsed.topHeadings,
+      wordCount: parsed.wordCount,
+      isLikelyJsRendered,
+      totalImages: parsed.totalImages,
+      imagesMissingAlt: parsed.imagesMissingAlt,
+      internalLinks: parsed.internalLinks,
+      externalLinks: parsed.externalLinks,
+      hasCanonical: parsed.hasCanonical,
+      hasNoindex: parsed.hasNoindex,
+      hasOgTags: parsed.hasOgTags,
+      hasJsonLdSchema: parsed.hasJsonLdSchema,
+      schemaTypes: parsed.schemaTypes,
+      topIssues: findings.slice(0, 3),
+      totalIssuesFound: findings.length,
+    };
+  } catch (error) {
+    return {
+      url: parsedUrl.href,
+      finalUrl: parsedUrl.href,
+      domain,
+      reachable: false,
+      httpStatus: null,
+      responseTimeMs: null,
+      htmlSizeKb: 0,
+      score: 0,
+      grade: "F",
+      title: null,
+      titleLength: 0,
+      metaDescription: null,
+      metaDescriptionLength: 0,
+      h1Count: 0,
+      firstH1: null,
+      h2Count: 0,
+      h3Count: 0,
+      topHeadings: [],
+      wordCount: 0,
+      isLikelyJsRendered: false,
+      totalImages: 0,
+      imagesMissingAlt: 0,
+      internalLinks: 0,
+      externalLinks: 0,
+      hasCanonical: false,
+      hasNoindex: false,
+      hasOgTags: false,
+      hasJsonLdSchema: false,
+      schemaTypes: [],
+      topIssues: [
+        {
+          severity: "critical",
+          category: "Technical & Crawlability",
+          title: "Page unreachable or blocked",
+          detail: error instanceof Error ? error.message : String(error),
+        },
+      ],
+      totalIssuesFound: 1,
+      error: error instanceof Error ? error.message : String(error),
+    };
+  }
+}
+
+function extractInternalLinksFromHtml(html: string, origin: string, domain: string): string[] {
+  const urls = new Set<string>();
+  const parser = new Parser({
+    onopentag(name, attribs) {
+      if (name.toLowerCase() !== "a" || !attribs.href) return;
+      const href = attribs.href.trim();
+      if (
+        !href ||
+        href.startsWith("#") ||
+        href.startsWith("mailto:") ||
+        href.startsWith("tel:") ||
+        href.startsWith("javascript:")
+      ) {
+        return;
+      }
+      try {
+        const resolved = new URL(href, origin);
+        if (resolved.protocol !== "https:" && resolved.protocol !== "http:") return;
+        const host = resolved.hostname.toLowerCase().replace(/^www\./, "");
+        if (host !== domain && !host.endsWith(`.${domain}`)) return;
+        if (/\.(pdf|png|jpe?g|webp|svg|gif|zip|xml|css|js)$/i.test(resolved.pathname)) {
+          return;
+        }
+        resolved.hash = "";
+        resolved.search = "";
+        urls.add(resolved.href);
+      } catch {
+        // ignore invalid href
+      }
+    },
+  });
+  parser.write(html);
+  parser.end();
+  return Array.from(urls);
+}
+
+async function discoverSampleUrls(
+  domain: string,
+  maxSample = 5,
+): Promise<{
+  source: "sitemap" | "homepage_links";
+  totalDiscovered: number;
+  sampleUrls: string[];
+}> {
+  const origin = `https://${domain}`;
+  const candidateSitemaps: string[] = [`${origin}/sitemap.xml`];
+
+  try {
+    const robots = await fetchWithRedirects(
+      `${origin}/robots.txt`,
+      AUX_TIMEOUT_MS,
+      MAX_TEXT_BYTES,
+    );
+    if (robots.status >= 200 && robots.status < 300) {
+      const parsed = analyzeRobotsTxt(robots.text);
+      if (parsed.sitemapUrls.length > 0) {
+        candidateSitemaps.unshift(...parsed.sitemapUrls);
+      }
+    }
+  } catch {
+    // ignore
+  }
+
+  for (const smUrl of [...new Set(candidateSitemaps)].slice(0, 2)) {
+    try {
+      const res = await fetchWithRedirects(smUrl, AUX_TIMEOUT_MS, MAX_TEXT_BYTES);
+      if (res.status < 200 || res.status >= 300) continue;
+      let xml = res.text;
+      // If sitemapindex, pull first child sitemap
+      if (/<sitemapindex\b/i.test(xml)) {
+        const firstChild = xml.match(/<loc>\s*(https?:\/\/[^<\s]+)\s*<\/loc>/i)?.[1];
+        if (firstChild) {
+          const childRes = await fetchWithRedirects(
+            firstChild,
+            AUX_TIMEOUT_MS,
+            MAX_TEXT_BYTES,
+          ).catch(() => null);
+          if (childRes && childRes.status >= 200 && childRes.status < 300) {
+            xml = childRes.text;
+          }
+        }
+      }
+      const matches = Array.from(
+        xml.matchAll(/<loc>\s*(https?:\/\/[^<\s]+)\s*<\/loc>/gi),
+      )
+        .map((m) => m[1])
+        .filter((u): u is string => Boolean(u) && !/\.xml$/i.test(u));
+      if (matches.length > 0) {
+        const unique = Array.from(new Set(matches));
+        return {
+          source: "sitemap",
+          totalDiscovered: unique.length,
+          sampleUrls: unique.slice(0, maxSample),
+        };
+      }
+    } catch {
+      // try next sitemap
+    }
+  }
+
+  // Fallback to homepage internal links
+  try {
+    const hp = await fetchWithRedirects(`${origin}/`, FETCH_TIMEOUT_MS, MAX_HTML_BYTES);
+    const links = extractInternalLinksFromHtml(hp.text, hp.finalUrl, domain);
+    const unique = Array.from(new Set([hp.finalUrl, ...links]));
+    return {
+      source: "homepage_links",
+      totalDiscovered: unique.length,
+      sampleUrls: unique.slice(0, maxSample),
+    };
+  } catch {
+    return {
+      source: "homepage_links",
+      totalDiscovered: 1,
+      sampleUrls: [`${origin}/`],
+    };
+  }
+}
+
+export interface TopPagesMiniAuditResult {
+  domain: string;
+  discoverySource: "sitemap" | "homepage_links";
+  totalPagesDiscovered: number;
+  pagesSampled: number;
+  averageScore: number;
+  brokenPages: number;
+  duplicateTitlesCount: number;
+  missingH1Pages: number;
+  missingMetaPages: number;
+  thinContentPages: number;
+  missingSchemaPages: number;
+  pages: Array<{
+    url: string;
+    httpStatus: number | null;
+    score: number;
+    title: string | null;
+    wordCount: number;
+    h1Count: number;
+    hasJsonLdSchema: boolean;
+    issueCount: number;
+  }>;
+  topSiteWidePatterns: string[];
+}
+
+export async function runTopPagesMiniAudit(
+  domain: string,
+  maxSample = 5,
+): Promise<TopPagesMiniAuditResult> {
+  const { source, totalDiscovered, sampleUrls } = await discoverSampleUrls(
+    domain,
+    maxSample,
+  );
+  const results = await Promise.all(sampleUrls.map((u) => runSinglePageAudit(u)));
+
+  const titleCounts = new Map<string, number>();
+  for (const r of results) {
+    if (r.title) {
+      const key = r.title.toLowerCase();
+      titleCounts.set(key, (titleCounts.get(key) ?? 0) + 1);
+    }
+  }
+  const duplicateTitlesCount = Array.from(titleCounts.values()).filter(
+    (c) => c > 1,
+  ).length;
+  const brokenPages = results.filter(
+    (r) => !r.reachable || (r.httpStatus != null && r.httpStatus >= 400),
+  ).length;
+  const missingH1Pages = results.filter((r) => r.reachable && r.h1Count === 0).length;
+  const missingMetaPages = results.filter(
+    (r) => r.reachable && !r.metaDescription,
+  ).length;
+  const thinContentPages = results.filter(
+    (r) => r.reachable && r.wordCount < 300,
+  ).length;
+  const missingSchemaPages = results.filter(
+    (r) => r.reachable && !r.hasJsonLdSchema,
+  ).length;
+  const averageScore =
+    results.length > 0
+      ? Math.round(results.reduce((sum, r) => sum + r.score, 0) / results.length)
+      : 0;
+
+  const patterns: string[] = [];
+  if (brokenPages > 0) {
+    patterns.push(`${brokenPages} of ${results.length} sampled pages returned HTTP errors/unreachable`);
+  }
+  if (missingSchemaPages > 0) {
+    patterns.push(`${missingSchemaPages} of ${results.length} sampled pages have zero JSON-LD structured data (hurting AI visibility)`);
+  }
+  if (missingH1Pages > 0) {
+    patterns.push(`${missingH1Pages} of ${results.length} sampled pages are missing an <h1> heading`);
+  }
+  if (missingMetaPages > 0) {
+    patterns.push(`${missingMetaPages} of ${results.length} sampled pages are missing a meta description`);
+  }
+  if (thinContentPages > 0) {
+    patterns.push(`${thinContentPages} of ${results.length} sampled pages have thin copy (<300 words)`);
+  }
+  if (duplicateTitlesCount > 0) {
+    patterns.push(`Duplicate <title> tags detected across ${duplicateTitlesCount} title group(s)`);
+  }
+
+  return {
+    domain,
+    discoverySource: source,
+    totalPagesDiscovered: totalDiscovered,
+    pagesSampled: results.length,
+    averageScore,
+    brokenPages,
+    duplicateTitlesCount,
+    missingH1Pages,
+    missingMetaPages,
+    thinContentPages,
+    missingSchemaPages,
+    pages: results.map((r) => ({
+      url: r.url,
+      httpStatus: r.httpStatus,
+      score: r.score,
+      title: r.title,
+      wordCount: r.wordCount,
+      h1Count: r.h1Count,
+      hasJsonLdSchema: r.hasJsonLdSchema,
+      issueCount: r.totalIssuesFound,
+    })),
+    topSiteWidePatterns: patterns.slice(0, 3),
+  };
+}
+
+export interface StarterFixPreviewResult {
+  domain: string;
+  brandName: string;
+  primaryService: string;
+  llmsTxtSnippet: string;
+  organizationJsonLd: string;
+  pagesIncluded: string[];
+  totalPagesDiscovered: number;
+}
+
+export async function buildStarterFixPreview(
+  domain: string,
+  brandNameInput?: string,
+  primaryServiceInput?: string,
+): Promise<StarterFixPreviewResult> {
+  const [homepage, discovered] = await Promise.all([
+    runHomepageCheck(domain),
+    discoverSampleUrls(domain, 4),
+  ]);
+
+  const inferredBrand =
+    brandNameInput?.trim() ||
+    homepage.title?.split(/[|\-–—]/)[0]?.trim() ||
+    domain.split(".")[0]!.replace(/^./, (c) => c.toUpperCase());
+  const inferredService =
+    primaryServiceInput?.trim() ||
+    homepage.metaDescription?.slice(0, 120) ||
+    homepage.firstH1 ||
+    "Digital & Growth Services";
+
+  const origin = `https://${domain}`;
+  const pagesIncluded = discovered.sampleUrls.slice(0, 4);
+
+  const llmsTxtSnippet = [
+    `# ${inferredBrand}`,
+    ``,
+    `> ${inferredService}`,
+    ``,
+    `## Key Pages (Starter Preview)`,
+    ...pagesIncluded.map((u) => `- ${u}`),
+    ``,
+    `## Contact`,
+    `- Website: ${origin}`,
+  ].join("\n");
+
+  const organizationJsonLd = JSON.stringify(
+    {
+      "@context": "https://schema.org",
+      "@type": "Organization",
+      name: inferredBrand,
+      url: origin,
+      description: inferredService,
+      sameAs: [],
+    },
+    null,
+    2,
+  );
+
+  return {
+    domain,
+    brandName: inferredBrand,
+    primaryService: inferredService,
+    llmsTxtSnippet,
+    organizationJsonLd,
+    pagesIncluded,
+    totalPagesDiscovered: discovered.totalDiscovered,
+  };
+}
