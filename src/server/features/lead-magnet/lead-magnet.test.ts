@@ -6,6 +6,7 @@ vi.mock("cloudflare:workers", () => ({
 }));
 
 import {
+  detectLeadSource,
   LEAD_MCP_ROUTE,
   normalizeLeadDomain,
   sha256Base64Url,
@@ -116,11 +117,20 @@ describe("lead-magnet quota shield & helpers", () => {
     vi.mocked(LeadMagnetRepository.countPaidChecksGlobal).mockResolvedValue(0);
   });
 
-  it("normalizes domains and computes RFC 7636 PKCE S256 hashes", async () => {
+  it("normalizes domains, detects AI client sources, and computes RFC 7636 PKCE S256 hashes", async () => {
     expect(normalizeLeadDomain("https://www.GrowBiz10x.com/pricing")).toBe(
       "growbiz10x.com",
     );
     expect(normalizeLeadDomain("not a domain")).toBeNull();
+    expect(detectLeadSource("https://claude.ai/api/mcp/auth_callback")).toBe(
+      "Claude",
+    );
+    expect(
+      detectLeadSource("https://chatgpt.com/connector_platform_oauth_redirect"),
+    ).toBe("ChatGPT");
+    expect(detectLeadSource("http://localhost:8765/callback")).toBe(
+      "CLI / Local",
+    );
     // Standard RFC 7636 Appendix B test vector
     expect(
       await sha256Base64Url("dBjftJeZ4CVP-mB92K27uhbUJU1p1r_wW1gFWFOEjXk"),

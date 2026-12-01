@@ -27,7 +27,7 @@ import {
 } from "@/serverFunctions/leadMagnet";
 
 export const Route = createFileRoute("/_app/leads")({
-  head: () => pageHead("ChatGPT Leads"),
+  head: () => pageHead("AI Leads"),
   component: LeadsPage,
 });
 
@@ -41,6 +41,7 @@ function downloadLeadsCsv(rows: LeadWithChecks[]) {
   const headers = [
     "Name",
     "Email",
+    "Source",
     "Website",
     "Checks Used",
     "RAAS Requested",
@@ -58,6 +59,7 @@ function downloadLeadsCsv(rows: LeadWithChecks[]) {
       return [
         lead.name,
         lead.email,
+        lead.source,
         lead.website ?? "",
         lead.checksUsed,
         lead.raasRequested ? "Yes" : "No",
@@ -97,6 +99,7 @@ function formatSummaryLine(summaryJson: string): string {
 
 function LeadsPage() {
   const [query, setQuery] = useState("");
+  const [sourceFilter, setSourceFilter] = useState<string>("all");
   const [raasOnly, setRaasOnly] = useState(false);
   const [expandedLeadId, setExpandedLeadId] = useState<string | null>(null);
 
@@ -111,28 +114,38 @@ function LeadsPage() {
       ? `${window.location.origin}/mcp-public`
       : "https://seo.growbiz10x.com/mcp-public";
 
+  const availableSources = useMemo(() => {
+    const set = new Set<string>();
+    for (const { lead } of data?.leads ?? []) {
+      if (lead.source) set.add(lead.source);
+    }
+    return Array.from(set).sort();
+  }, [data?.leads]);
+
   const filteredLeads = useMemo(() => {
     const list = data?.leads ?? [];
     const q = query.trim().toLowerCase();
     return list.filter(({ lead, checks }) => {
       if (raasOnly && !lead.raasRequested) return false;
+      if (sourceFilter !== "all" && lead.source !== sourceFilter) return false;
       if (!q) return true;
       return (
         lead.name.toLowerCase().includes(q) ||
         lead.email.toLowerCase().includes(q) ||
+        lead.source.toLowerCase().includes(q) ||
         (lead.website ?? "").toLowerCase().includes(q) ||
         checks.some((c) => c.domain.toLowerCase().includes(q))
       );
     });
-  }, [data?.leads, query, raasOnly]);
+  }, [data?.leads, query, sourceFilter, raasOnly]);
 
   return (
     <div className="h-full overflow-auto px-4 py-4 pb-24 md:px-6 md:py-6 md:pb-8">
       <div className="mx-auto max-w-7xl space-y-6">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <PageHeader
-            title="ChatGPT Lead Magnet"
-            description="Prospects who connected Growbiz10xSEO in ChatGPT, their saved SEO & AI-visibility findings, and RAAS review requests."
+            title="AI Lead Magnet"
+            description="Prospects who connected Growbiz10xSEO from ChatGPT, Claude, or other AI assistants, their saved SEO & AI-visibility findings, and RAAS review requests."
           />
           <div className="flex flex-wrap items-center gap-2">
             <Button
@@ -161,11 +174,12 @@ function LeadsPage() {
         <Card>
           <CardHeader className="pb-3">
             <CardTitle className="text-sm font-medium">
-              Public ChatGPT MCP Endpoint
+              Public AI MCP Endpoint (ChatGPT, Claude &amp; MCP Clients)
             </CardTitle>
             <CardDescription>
-              Use this URL when configuring your public ChatGPT connector. Your
-              private agency MCP remains separate at <code>/mcp</code>.
+              Use this URL when configuring your public ChatGPT, Claude, or MCP
+              connector. Your private agency MCP remains separate at{" "}
+              <code>/mcp</code>.
             </CardDescription>
           </CardHeader>
           <CardContent className="flex flex-wrap items-center justify-between gap-3">
@@ -252,9 +266,30 @@ function LeadsPage() {
                 <Input
                   value={query}
                   onChange={(e) => setQuery(e.target.value)}
-                  placeholder="Filter name, email, or domain..."
+                  placeholder="Filter name, email, source, or domain..."
                   className="w-64"
                 />
+                {availableSources.length > 0 ? (
+                  <div className="flex items-center gap-1">
+                    <Button
+                      variant={sourceFilter === "all" ? "default" : "outline"}
+                      size="sm"
+                      onClick={() => setSourceFilter("all")}
+                    >
+                      All sources
+                    </Button>
+                    {availableSources.map((src) => (
+                      <Button
+                        key={src}
+                        variant={sourceFilter === src ? "default" : "outline"}
+                        size="sm"
+                        onClick={() => setSourceFilter(src)}
+                      >
+                        {src}
+                      </Button>
+                    ))}
+                  </div>
+                ) : null}
                 <Button
                   variant={raasOnly ? "default" : "outline"}
                   size="sm"
@@ -303,6 +338,7 @@ function LeadsPage() {
                               <span className="text-xs text-muted-foreground">
                                 {lead.email}
                               </span>
+                              <Badge variant="outline">{lead.source}</Badge>
                               {lead.raasRequested ? (
                                 <Badge variant="default">RAAS Requested</Badge>
                               ) : null}

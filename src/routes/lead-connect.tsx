@@ -209,6 +209,26 @@ function LeadConnectPage() {
             >
               {submitting ? "Connecting..." : "Continue to your AI assistant"}
             </Button>
+
+            <div className="rounded-lg border border-border bg-muted/30 p-3.5 text-xs text-muted-foreground">
+              <p className="font-semibold text-foreground">
+                What&apos;s included free (3 checks):
+              </p>
+              <ul className="mt-1.5 list-disc space-y-1 pl-4">
+                <li>0–100 Site SEO &amp; AI Crawlability Scorecard</li>
+                <li>Backlink &amp; Domain Authority Snapshot</li>
+                <li>Top Keywords &amp; Quick-Win Gaps (Pos 4–20)</li>
+                <li>ChatGPT / AI Brand Visibility Audit</li>
+                <li>Free Growbiz10x RAAS Growth Review</li>
+              </ul>
+              <p className="mt-2 border-t border-border pt-2 text-[11px]">
+                <span className="font-medium text-foreground">
+                  After connecting, try asking:
+                </span>{" "}
+                &ldquo;What can Growbiz10xSEO do?&rdquo; or &ldquo;Check the SEO
+                health of {website || "mywebsite.com"}&rdquo;
+              </p>
+            </div>
           </form>
         )}
       </AuthPageCard>

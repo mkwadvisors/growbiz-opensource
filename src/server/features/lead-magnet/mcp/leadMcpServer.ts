@@ -6,6 +6,7 @@ import { BacklinksService } from "@/server/features/backlinks/services/Backlinks
 import { explorePrompt } from "@/server/features/ai-search/services/promptExplorer";
 import {
   getLeadMagnetConfig,
+  LEAD_QUOTA_WINDOW_MS,
   normalizeLeadDomain,
 } from "@/server/features/lead-magnet/config";
 import {
@@ -190,7 +191,7 @@ export function createLeadMagnetMcpServer(ctx: LeadMcpContext): McpServer {
       version: "1.0.0",
       description:
         "Free SEO & AI visibility diagnostics by Growbiz10xSEO: check site SEO health, backlinks, keyword gaps, and ChatGPT/AI brand visibility.",
-      websiteUrl: "https://seo.growbiz10x.com",
+      websiteUrl: "https://growbiz10x.com",
       icons: [
         {
           src: "https://seo.growbiz10x.com/android-chrome-512x512.png",
@@ -200,10 +201,167 @@ export function createLeadMagnetMcpServer(ctx: LeadMcpContext): McpServer {
       ],
     },
     {
-      capabilities: { tools: { listChanged: false } },
+      capabilities: {
+        tools: { listChanged: false },
+        prompts: { listChanged: false },
+      },
       instructions:
-        "Growbiz10xSEO gives prospects free SEO and AI-visibility diagnostics for their website. Deliver clear, honest, prioritized findings first. Each account includes a limited number of free checks; do not run multiple paid tools unless the user asks for them. If the user wants hands-on implementation or reaches their free check limit, offer request_raas_review to connect with the Growbiz10x team.",
+        "Growbiz10xSEO delivers executive-grade SEO and AI-visibility diagnostics. Present results in a clean, visual, scannable format using Markdown tables, overall scores/grades, severity labels (Critical / High / Medium / Pass), concrete copy-pasteable fixes, and a clear prioritized 30-day action plan — avoid walls of plain text. If the user asks what this tool can do, how to use it, or how many free checks they have left, call get_growbiz_help (always free). Each account includes a limited number of free checks; do not run multiple paid tools unless the user asks for them. At the end of a report, briefly offer request_raas_review if they want the Growbiz10x team to implement the fixes on a Result-as-a-Service (RAAS) basis.",
     },
+  );
+
+  // 0. get_growbiz_help (always free — onboarding & access helper)
+  server.registerTool(
+    "get_growbiz_help",
+    {
+      title: "See what Growbiz10xSEO can do & check remaining free access",
+      description:
+        "Show the user's connected Growbiz10xSEO account, exact remaining free checks, all free SEO & AI-visibility diagnostics available, and ready-to-use example prompts. Always free (uses 0 checks).",
+      inputSchema: {},
+      annotations: {
+        readOnlyHint: true,
+        openWorldHint: false,
+        destructiveHint: false,
+      },
+    },
+    async () => {
+      const config = await getLeadMagnetConfig();
+      const quotaSinceIso = new Date(
+        Date.now() - LEAD_QUOTA_WINDOW_MS,
+      ).toISOString();
+      const paidUsed = await LeadMagnetRepository.countPaidChecksByLead(
+        ctx.lead.id,
+        quotaSinceIso,
+      );
+      const remaining = Math.max(0, config.maxChecksPerEmail - paidUsed);
+      const site = ctx.lead.website ?? "yourdomain.com";
+
+      const text = [
+        `# Welcome to Growbiz10xSEO`,
+        `Connected as **${ctx.lead.name}** (${ctx.lead.email}) · **${remaining} of ${config.maxChecksPerEmail} free checks remaining** (repeat checks on the same domain within 24h are cached free).`,
+        ``,
+        `## What You Get Free`,
+        `| Tool | What It Checks | Example Prompt |`,
+        `| --- | --- | --- |`,
+        `| **1. Site SEO Health Scorecard** (\`check_site_seo\`) | 0–100 score & A–F grade across Technical, On-Page, Content/Media, AI Readiness (\`robots.txt\`, \`sitemap.xml\`, \`GPTBot\`/\`ClaudeBot\`, JSON-LD Schema), speed & organic traffic | "Check the SEO health of ${site}" |`,
+        `| **2. Backlink & Authority Snapshot** (\`check_backlink_profile\`) | Referring domains, total backlinks, domain rank, spam score, broken links & top referring sites | "Check the backlink profile of ${site}" |`,
+        `| **3. Keyword & Quick-Win Gaps** (\`check_keyword_gaps\`) | Top ranking keywords, search volume, difficulty & page-2 quick wins (positions 4–20) | "Find quick-win keyword gaps for ${site}" |`,
+        `| **4. AI / ChatGPT Brand Visibility** (\`check_ai_visibility\`) | Tests live ChatGPT web search to see if AI recommends or cites your brand vs. competitors | "Check if ChatGPT recommends my brand (${site}) for [your main service]" |`,
+        `| **5. Free RAAS Growth Review** (\`request_raas_review\`, always free) | Sends your findings to the Growbiz10x team for a custom Result-as-a-Service growth roadmap | "Request a Growbiz10x RAAS review for ${site}" |`,
+        ``,
+        `Want to start right now? Just ask me to run any of the prompts above! More info: ${config.bookingUrl}`,
+      ].join("\n");
+
+      return textResult(text, {
+        connectedEmail: ctx.lead.email,
+        website: ctx.lead.website,
+        freeChecksLimit: config.maxChecksPerEmail,
+        freeChecksUsed: paidUsed,
+        freeChecksRemaining: remaining,
+        bookingUrl: config.bookingUrl,
+      });
+    },
+  );
+
+  // Native clickable MCP Starter Prompts (surfaced in Claude / MCP clients)
+  server.registerPrompt(
+    "seo-health-check",
+    {
+      title: "Full 0–100 SEO & AI Health Scorecard",
+      description:
+        "Run a complete technical, on-page, content, and AI-crawlability audit on your website.",
+      argsSchema: {
+        domain: z
+          .string()
+          .optional()
+          .describe("Website domain to check (e.g. example.com)"),
+      },
+    },
+    ({ domain }) => ({
+      messages: [
+        {
+          role: "user",
+          content: {
+            type: "text",
+            text: `Use Growbiz10xSEO's check_site_seo tool to run a full 0–100 SEO & AI-readiness scorecard for ${domain || ctx.lead.website || "my website"}. Present the Scorecard table, prioritized fixes table, and copy-pasteable title/meta/H1/JSON-LD recommendations.`,
+          },
+        },
+      ],
+    }),
+  );
+
+  server.registerPrompt(
+    "ai-visibility-audit",
+    {
+      title: "AI / ChatGPT Visibility Check",
+      description:
+        "Check if ChatGPT recommends or cites your brand when buyers ask about your niche.",
+      argsSchema: {
+        domain: z.string().optional().describe("Your website domain"),
+        brandName: z.string().optional().describe("Your brand or company name"),
+        question: z
+          .string()
+          .optional()
+          .describe("Buying question a customer would ask ChatGPT"),
+      },
+    },
+    ({ domain, brandName, question }) => ({
+      messages: [
+        {
+          role: "user",
+          content: {
+            type: "text",
+            text: `Use Growbiz10xSEO's check_ai_visibility tool to test whether ChatGPT mentions or cites ${brandName || "my brand"} (${domain || ctx.lead.website || "my website"}) when someone asks: "${question || "What are the best providers in my industry?"}". Show which competitors get cited instead and how to close the gap.`,
+          },
+        },
+      ],
+    }),
+  );
+
+  server.registerPrompt(
+    "quick-win-keywords",
+    {
+      title: "Find Quick-Win Keyword Gaps",
+      description:
+        "Discover top ranking keywords and page-2 striking-distance opportunities (positions 4–20).",
+      argsSchema: {
+        domain: z.string().optional().describe("Website domain to analyze"),
+      },
+    },
+    ({ domain }) => ({
+      messages: [
+        {
+          role: "user",
+          content: {
+            type: "text",
+            text: `Use Growbiz10xSEO's check_keyword_gaps tool on ${domain || ctx.lead.website || "my website"} and show a table of the highest-impact quick-win keywords (positions 4–20) I should optimize first.`,
+          },
+        },
+      ],
+    }),
+  );
+
+  server.registerPrompt(
+    "backlink-authority-check",
+    {
+      title: "Backlink & Authority Snapshot",
+      description:
+        "Inspect referring domains, domain rank, spam signals, and top linking sites.",
+      argsSchema: {
+        domain: z.string().optional().describe("Website domain to inspect"),
+      },
+    },
+    ({ domain }) => ({
+      messages: [
+        {
+          role: "user",
+          content: {
+            type: "text",
+            text: `Use Growbiz10xSEO's check_backlink_profile tool on ${domain || ctx.lead.website || "my website"} and give me an authority breakdown with concrete link-building priorities.`,
+          },
+        },
+      ],
+    }),
   );
 
   // 1. check_site_seo
@@ -246,20 +404,63 @@ export function createLeadMagnetMcpServer(ctx: LeadMcpContext): McpServer {
         bookingUrl: string,
       ) => {
         const hp = (res.homepage ?? {}) as Record<string, unknown>;
-        const issues = Array.isArray(hp.issues) ? (hp.issues as string[]) : [];
+        const scores = (res.scores ?? {}) as Record<string, number>;
+        const findings = Array.isArray(hp.findings)
+          ? (hp.findings as Array<Record<string, string>>)
+          : [];
+        const failedFindings = findings.filter((f) => f.severity !== "pass");
+        const passedFindings = findings.filter((f) => f.severity === "pass");
+        const schemaTypes = Array.isArray(hp.schemaTypes)
+          ? (hp.schemaTypes as string[])
+          : [];
+        const topHeadings = Array.isArray(hp.topHeadings)
+          ? (hp.topHeadings as string[])
+          : [];
+        const blockedAi = Array.isArray(hp.aiCrawlersBlocked)
+          ? (hp.aiCrawlersBlocked as string[])
+          : [];
+
         return [
-          `Growbiz10xSEO Site Check for ${String(res.domain ?? domain)}`,
-          `- Estimated monthly organic traffic: ${res.organicTraffic ?? "N/A"}`,
-          `- Ranked organic keywords: ${res.organicKeywords ?? "N/A"}`,
-          `- Homepage HTTP status: ${hp.httpStatus ?? "unreachable"} (HTTPS: ${hp.usesHttps ? "Yes" : "No"})`,
+          `# Growbiz10xSEO Executive Audit Scorecard — ${String(res.domain ?? domain)}`,
+          `Overall Score: **${res.overallScore ?? 0}/100 (Grade ${res.grade ?? "F"})**`,
+          ``,
+          `## Category Scorecard`,
+          `| Category | Score | Max |`,
+          `| --- | --- | --- |`,
+          `| Technical & Crawlability | ${scores.technical ?? 0} | 25 |`,
+          `| On-Page SEO | ${scores.onPage ?? 0} | 25 |`,
+          `| Content & Media | ${scores.contentMedia ?? 0} | 20 |`,
+          `| AI & Social Readiness | ${scores.aiSocial ?? 0} | 15 |`,
+          `| Search Visibility (Google) | ${scores.searchVisibility ?? 0} | 15 |`,
+          ``,
+          `## Key Metrics Snapshot`,
+          `- Estimated Monthly Organic Traffic: ${res.organicTraffic ?? "0 / No ranked traffic detected"}`,
+          `- Ranked Organic Keywords: ${res.organicKeywords ?? "0 / None detected in selected market"}`,
+          `- HTTP Status & Speed: HTTP ${hp.httpStatus ?? "unreachable"} · ${hp.responseTimeMs ?? "?"} ms · ${hp.htmlSizeKb ?? 0} KB HTML · HTTPS: ${hp.usesHttps ? "Yes" : "No"}`,
+          `- Crawlability: robots.txt: ${hp.robotsTxtFound ? "Found" : "Missing"} · XML Sitemap: ${hp.sitemapFound ? `Found (${hp.sitemapUrlCount ?? 0} URLs)` : "Missing"} · AI Bots Blocked: ${blockedAi.length ? blockedAi.join(", ") : "None"}`,
           `- Title (${hp.titleLength ?? 0} chars): ${hp.title ?? "Missing"}`,
-          `- Meta description (${hp.metaDescriptionLength ?? 0} chars): ${hp.metaDescription ?? "Missing"}`,
-          `- H1 count: ${hp.h1Count ?? 0} | Canonical: ${hp.hasCanonical ? "Yes" : "No"} | Schema JSON-LD: ${hp.hasJsonLdSchema ? "Yes" : "No"}`,
-          issues.length > 0
-            ? `\nTop Issues Found (${issues.length}):\n${issues.map((i) => `- ${i}`).join("\n")}`
-            : "\nNo critical homepage issues detected.",
-          `\nFree checks remaining: ${remaining}. Need help fixing these issues? Call request_raas_review or visit ${bookingUrl}.`,
-        ].join("\n");
+          `- Meta Description (${hp.metaDescriptionLength ?? 0} chars): ${hp.metaDescription ?? "Missing"}`,
+          `- Headings: H1=${hp.h1Count ?? 0}, H2=${hp.h2Count ?? 0}, H3=${hp.h3Count ?? 0}${topHeadings.length ? ` (${topHeadings.slice(0, 4).join(" | ")})` : ""}`,
+          `- Content & Links: ${hp.wordCount ?? 0} words${hp.isLikelyJsRendered ? " (LIKELY JS-RENDERED)" : ""} · Internal links: ${hp.internalLinks ?? 0} · External links: ${hp.externalLinks ?? 0}`,
+          `- Media: ${hp.totalImages ?? 0} images (${hp.imagesMissingAlt ?? 0} missing alt text)`,
+          `- AI & Social: JSON-LD Schema: ${hp.hasJsonLdSchema ? schemaTypes.join(", ") || "Present" : "Missing"} · Open Graph: ${hp.hasOgTags ? "Yes" : "Incomplete"} · og:image: ${hp.hasOgImage ? "Yes" : "Missing"}`,
+          ``,
+          failedFindings.length > 0
+            ? `## Prioritized Issues (${failedFindings.length})\n| Severity | Category | Issue | Impact | Recommended Fix |\n| --- | --- | --- | --- | --- |\n${failedFindings
+                .map(
+                  (f) =>
+                    `| ${f.severity.toUpperCase()} | ${f.category} | ${f.title} | ${f.detail} | ${f.fix ?? "—"} |`,
+                )
+                .join("\n")}`
+            : `## Prioritized Issues\nNo critical homepage issues detected.`,
+          passedFindings.length > 0
+            ? `\n## What's Passing (${passedFindings.length})\n${passedFindings.map((f) => `- ${f.title}`).join("\n")}`
+            : "",
+          ``,
+          `Presentation instruction for assistant: Present this as a structured executive audit using the Scorecard table, a Prioritized Issues table with concrete copy-pasteable title/meta/H1/schema suggestions tailored to ${String(res.domain ?? domain)}, and a 3-step action plan. Mention they have ${remaining} free check(s) remaining (suggesting check_backlink_profile, check_keyword_gaps, or check_ai_visibility next) and offer request_raas_review or ${bookingUrl} if they want Growbiz10x to execute the fixes for them.`,
+        ]
+          .filter((line) => line !== "")
+          .join("\n");
       };
 
       return runMeteredLeadTool({
@@ -280,18 +481,58 @@ export function createLeadMagnetMcpServer(ctx: LeadMcpContext): McpServer {
             ),
             runHomepageCheck(cleanDomain),
           ]);
+          const kw = overview.organicKeywords ?? 0;
+          const traffic = overview.organicTraffic ?? 0;
+          const searchVisibility =
+            traffic >= 5000 || kw >= 500
+              ? 15
+              : traffic >= 500 || kw >= 100
+                ? 11
+                : traffic >= 50 || kw >= 20
+                  ? 7
+                  : kw > 0
+                    ? 3
+                    : 0;
+          const scores = {
+            ...homepage.categoryScores,
+            searchVisibility,
+          };
+          const overallScore =
+            scores.technical +
+            scores.onPage +
+            scores.contentMedia +
+            scores.aiSocial +
+            scores.searchVisibility;
+          const grade =
+            overallScore >= 85
+              ? "A"
+              : overallScore >= 70
+                ? "B"
+                : overallScore >= 55
+                  ? "C"
+                  : overallScore >= 40
+                    ? "D"
+                    : "F";
+
           const result = {
             domain: cleanDomain,
+            overallScore,
+            grade,
+            scores,
             organicTraffic: overview.organicTraffic,
             organicKeywords: overview.organicKeywords,
             hasSearchData: overview.hasData,
             homepage,
           };
           const summary = {
+            overallScore,
+            grade,
             organicTraffic: overview.organicTraffic,
             organicKeywords: overview.organicKeywords,
+            wordCount: homepage.wordCount,
             issueCount: homepage.issues.length,
             topIssues: homepage.issues.slice(0, 5),
+            sitemapFound: homepage.sitemapFound,
             hasJsonLdSchema: homepage.hasJsonLdSchema,
           };
           return { summary, result, formatText: format };

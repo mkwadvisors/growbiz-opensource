@@ -20,6 +20,7 @@ export const leadMagnetLeads = sqliteTable(
     name: text("name").notNull(),
     email: text("email").notNull(),
     website: text("website"),
+    source: text("source").notNull().default("unknown"),
     ipHash: text("ip_hash").notNull(),
     consentGiven: integer("consent_given").notNull().default(1),
     consentAt: text("consent_at")

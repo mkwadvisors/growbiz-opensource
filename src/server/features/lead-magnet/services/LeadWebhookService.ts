@@ -16,6 +16,7 @@ export interface LeadWebhookPayload {
     name: string;
     email: string;
     website: string | null;
+    source: string;
     consentGiven: boolean;
     checksUsed: number;
     raasRequested: boolean;
@@ -86,6 +87,7 @@ export async function dispatchLeadWebhook(
       name: lead.name,
       email: lead.email,
       website: lead.website,
+      source: lead.source,
       consentGiven: lead.consentGiven === 1,
       checksUsed: lead.checksUsed,
       raasRequested: lead.raasRequested === 1,

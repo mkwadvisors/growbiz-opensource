@@ -8,6 +8,18 @@
     "category": "BUSINESS"
   },
   "tools": {
+    "get_growbiz_help": {
+      "annotations": {
+        "readOnlyHint": true,
+        "openWorldHint": false,
+        "destructiveHint": false
+      },
+      "justifications": {
+        "read_only_justification": "Only returns the user's connected Growbiz10xSEO free-check balance, available tools, and example starter prompts.",
+        "open_world_justification": "Reads only private Growbiz10xSEO lead account metadata and makes no external requests.",
+        "destructive_justification": "Does not modify, delete, or publish any data."
+      }
+    },
     "check_site_seo": {
       "annotations": {
         "readOnlyHint": true,

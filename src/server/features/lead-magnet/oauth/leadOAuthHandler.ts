@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { assertSignUpEmailAccepted } from "@/server/auth/disposable-email";
 import {
+  detectLeadSource,
   extractClientIp,
   LEAD_ACCESS_TOKEN_TTL_SECONDS,
   LEAD_CODE_TTL_MS,
@@ -225,10 +226,12 @@ async function handleLeadConnectSubmit(request: Request): Promise<Response> {
   }
 
   const ipHash = await sha256Hex(extractClientIp(request));
+  const source = detectLeadSource(data.redirectUri);
   const { lead } = await LeadMagnetRepository.upsertLead({
     name: data.name,
     email: data.email,
     website,
+    source,
     ipHash,
   });
 

@@ -2,7 +2,7 @@
   "mcpServers": {
     "growbiz10xseo": {
       "type": "http",
-      "url": "https://seo.growbiz10x.com/mcp"
+      "url": "https://seo.growbiz10x.com/mcp-public"
     }
   }
 }

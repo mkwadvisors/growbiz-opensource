@@ -104,3 +104,25 @@ export function startOfUtcDayIso(now = new Date()): string {
     Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()),
   ).toISOString();
 }
+
+export function detectLeadSource(redirectUri: string): string {
+  try {
+    const url = new URL(redirectUri);
+    const host = url.hostname.toLowerCase();
+    if (host === "chatgpt.com" || host.endsWith(".chatgpt.com") || host === "openai.com" || host.endsWith(".openai.com")) {
+      return "ChatGPT";
+    }
+    if (host === "claude.ai" || host.endsWith(".claude.ai") || host === "claude.com" || host.endsWith(".claude.com")) {
+      return "Claude";
+    }
+    if (host.includes("cursor")) return "Cursor";
+    if (host.includes("windsurf") || host.includes("codeium")) return "Windsurf";
+    if (host.includes("perplexity")) return "Perplexity";
+    if (host === "localhost" || host === "127.0.0.1" || host === "[::1]") {
+      return "CLI / Local";
+    }
+    return host || "MCP Client";
+  } catch {
+    return "MCP Client";
+  }
+}

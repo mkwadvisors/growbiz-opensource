@@ -1,0 +1,1 @@
+ALTER TABLE `lead_magnet_leads` ADD `source` text DEFAULT 'unknown' NOT NULL;

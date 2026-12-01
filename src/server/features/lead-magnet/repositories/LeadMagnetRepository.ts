@@ -14,6 +14,7 @@ async function upsertLead(input: {
   name: string;
   email: string;
   website: string | null;
+  source: string;
   ipHash: string;
 }): Promise<{ lead: LeadRecord; created: boolean }> {
   const email = input.email.trim().toLowerCase();
@@ -27,11 +28,16 @@ async function upsertLead(input: {
 
   if (existing[0]) {
     const updatedWebsite = input.website ?? existing[0].website;
+    const updatedSource =
+      input.source && input.source !== "unknown"
+        ? input.source
+        : existing[0].source;
     await db
       .update(leadMagnetLeads)
       .set({
         name: input.name.trim() || existing[0].name,
         website: updatedWebsite,
+        source: updatedSource,
         ipHash: input.ipHash,
         consentGiven: 1,
         consentAt: now,
@@ -45,6 +51,7 @@ async function upsertLead(input: {
         ...existing[0],
         name: input.name.trim() || existing[0].name,
         website: updatedWebsite,
+        source: updatedSource,
         ipHash: input.ipHash,
         consentGiven: 1,
         consentAt: now,
@@ -59,6 +66,7 @@ async function upsertLead(input: {
     name: input.name.trim(),
     email,
     website: input.website,
+    source: input.source,
     ipHash: input.ipHash,
     consentGiven: 1,
     consentAt: now,
@@ -77,6 +85,7 @@ async function upsertLead(input: {
       name: row.name,
       email: row.email,
       website: row.website ?? null,
+      source: row.source ?? "unknown",
       ipHash: row.ipHash,
       consentGiven: 1,
       consentAt: now,

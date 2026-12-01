@@ -104,7 +104,7 @@ const aiNavItem = linkOptions({
 
 const leadsNavItem = linkOptions({
   to: "/leads" as const,
-  label: "ChatGPT Leads",
+  label: "AI Leads",
   icon: Users,
 });
 

@@ -4,7 +4,7 @@
   "title": "Growbiz10xSEO",
   "description": "Keyword research, site audits, rank tracking and AI visibility for your AI agent.",
   "version": "0.1.27",
-  "websiteUrl": "https://seo.growbiz10x.com",
+  "websiteUrl": "https://growbiz10x.com",
   "repository": {
     "url": "https://github.com/mkwadvisors/growbiz-opensource",
     "source": "github"
@@ -12,7 +12,7 @@
   "remotes": [
     {
       "type": "streamable-http",
-      "url": "https://seo.growbiz10x.com/mcp"
+      "url": "https://seo.growbiz10x.com/mcp-public"
     }
   ]
 }
