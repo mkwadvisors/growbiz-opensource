@@ -1,13 +1,16 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
 import {
   ChevronDown,
   ChevronRight,
   Download,
   RefreshCw,
+  RotateCcw,
   Sparkles,
+  Trash2,
 } from "lucide-react";
+import { toast } from "sonner";
 import { CopyButton } from "@/client/components/CopyButton";
 import { PageHeader } from "@/client/components/PageHeader";
 import { Badge } from "@/client/components/ui/badge";
@@ -22,7 +25,9 @@ import {
 import { Input } from "@/client/components/ui/input";
 import { pageHead } from "@/client/lib/pageHead";
 import {
+  deleteLeadRecords,
   getLeadMagnetDashboard,
+  resetLeadLimits,
   type LeadWithChecks,
 } from "@/serverFunctions/leadMagnet";
 
@@ -43,7 +48,8 @@ function downloadLeadsCsv(rows: LeadWithChecks[]) {
     "Email",
     "Source",
     "Website",
-    "Checks Used",
+    "Deep Checks Used",
+    "Total Checks Used",
     "RAAS Requested",
     "RAAS Notes",
     "Latest Domain Checked",
@@ -54,13 +60,14 @@ function downloadLeadsCsv(rows: LeadWithChecks[]) {
   ];
   const lines = [
     headers.join(","),
-    ...rows.map(({ lead, checks }) => {
+    ...rows.map(({ lead, checks, paidChecksUsed }) => {
       const latest = checks[0];
       return [
         lead.name,
         lead.email,
         lead.source,
         lead.website ?? "",
+        paidChecksUsed,
         lead.checksUsed,
         lead.raasRequested ? "Yes" : "No",
         lead.raasNotes ?? "",
@@ -97,16 +104,59 @@ function formatSummaryLine(summaryJson: string): string {
   }
 }
 
+type ConfirmAction =
+  | { kind: "reset-bulk" }
+  | { kind: "delete-bulk" }
+  | { kind: "delete-one"; leadId: string }
+  | null;
+
 function LeadsPage() {
+  const queryClient = useQueryClient();
   const [query, setQuery] = useState("");
   const [sourceFilter, setSourceFilter] = useState<string>("all");
   const [raasOnly, setRaasOnly] = useState(false);
   const [expandedLeadId, setExpandedLeadId] = useState<string | null>(null);
+  const [confirmAction, setConfirmAction] = useState<ConfirmAction>(null);
 
   const dashboardQuery = useQuery({
     queryKey: ["lead-magnet", "dashboard"],
     queryFn: () => getLeadMagnetDashboard(),
   });
+
+  const resetMutation = useMutation({
+    mutationFn: (leadIds: string[]) => resetLeadLimits({ data: { leadIds } }),
+    onSuccess: ({ resetCount }) => {
+      setConfirmAction(null);
+      toast.success(
+        `Reset limits for ${resetCount} lead${resetCount === 1 ? "" : "s"} (saved check history kept).`,
+      );
+      void queryClient.invalidateQueries({
+        queryKey: ["lead-magnet", "dashboard"],
+      });
+    },
+    onError: () => {
+      toast.error("Could not reset lead limits. Please try again.");
+    },
+  });
+
+  const deleteMutation = useMutation({
+    mutationFn: (leadIds: string[]) => deleteLeadRecords({ data: { leadIds } }),
+    onSuccess: ({ deletedCount }) => {
+      setConfirmAction(null);
+      setExpandedLeadId(null);
+      toast.success(
+        `Deleted ${deletedCount} lead${deletedCount === 1 ? "" : "s"}.`,
+      );
+      void queryClient.invalidateQueries({
+        queryKey: ["lead-magnet", "dashboard"],
+      });
+    },
+    onError: () => {
+      toast.error("Could not delete lead(s). Please try again.");
+    },
+  });
+
+  const isMutating = resetMutation.isPending || deleteMutation.isPending;
 
   const data = dashboardQuery.data;
   const publicMcpUrl =
@@ -139,13 +189,31 @@ function LeadsPage() {
     });
   }, [data?.leads, query, sourceFilter, raasOnly]);
 
+  const filteredLeadIds = useMemo(
+    () => filteredLeads.map(({ lead }) => lead.id),
+    [filteredLeads],
+  );
+
+  const hasActiveFilter =
+    sourceFilter !== "all" || raasOnly || query.trim().length > 0;
+
+  const filterScopeLabel = useMemo(() => {
+    if (sourceFilter !== "all" && !raasOnly && !query.trim()) {
+      return sourceFilter;
+    }
+    if (hasActiveFilter) return "filtered";
+    return "all";
+  }, [sourceFilter, raasOnly, query, hasActiveFilter]);
+
+  const maxDeepChecks = data?.limits.maxChecksPerEmail ?? 3;
+
   return (
-    <div className="h-full overflow-auto px-4 py-4 pb-24 md:px-6 md:py-6 md:pb-8">
-      <div className="mx-auto max-w-7xl space-y-6">
-        <div className="flex flex-wrap items-start justify-between gap-4">
+    <div className="h-full overflow-auto px-3 py-4 pb-24 sm:px-4 md:px-6 md:py-6 md:pb-8">
+      <div className="mx-auto max-w-7xl space-y-5">
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
           <PageHeader
-            title="AI Lead Magnet"
-            description="Prospects who connected Growbiz10xSEO from ChatGPT, Claude, or other AI assistants, their saved SEO & AI-visibility findings, and RAAS review requests."
+            title="AI Leads"
+            description="Prospects connecting Growbiz10xSEO from Claude, ChatGPT, or other AI assistants — manage limits, inspect scans, and track RAAS requests."
           />
           <div className="flex flex-wrap items-center gap-2">
             <Button
@@ -172,38 +240,36 @@ function LeadsPage() {
         </div>
 
         <Card>
-          <CardHeader className="pb-3">
-            <CardTitle className="text-sm font-medium">
-              Public AI MCP Endpoint (ChatGPT, Claude &amp; MCP Clients)
-            </CardTitle>
-            <CardDescription>
-              Use this URL when configuring your public ChatGPT, Claude, or MCP
-              connector. Your private agency MCP remains separate at{" "}
-              <code>/mcp</code>.
-            </CardDescription>
-          </CardHeader>
-          <CardContent className="flex flex-wrap items-center justify-between gap-3">
-            <code className="rounded-md bg-muted px-2.5 py-1.5 font-mono text-xs">
-              {publicMcpUrl}
-            </code>
-            <div className="flex flex-wrap items-center gap-3 text-xs text-muted-foreground">
-              {data ? (
-                <>
-                  <span>
-                    Cap: {data.limits.maxChecksPerEmail}/email ·{" "}
-                    {data.limits.maxChecksPerIp}/IP ·{" "}
-                    {data.limits.dailyGlobalCap}/day
-                  </span>
+          <CardContent className="flex flex-col gap-3 pt-5 sm:flex-row sm:items-center sm:justify-between">
+            <div className="min-w-0 space-y-1">
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+                  Public AI MCP
+                </span>
+                {data ? (
                   <Badge
                     variant={
                       data.limits.webhookConfigured ? "default" : "secondary"
                     }
+                    className="text-[11px]"
                   >
                     {data.limits.webhookConfigured
                       ? "Webhook active"
                       : "Webhook not set"}
                   </Badge>
-                </>
+                ) : null}
+              </div>
+              <code className="block truncate rounded-md bg-muted px-2.5 py-1.5 font-mono text-xs">
+                {publicMcpUrl}
+              </code>
+            </div>
+            <div className="flex flex-wrap items-center justify-between gap-3 sm:justify-end">
+              {data ? (
+                <span className="text-xs text-muted-foreground">
+                  Caps: {data.limits.maxChecksPerEmail}/email ·{" "}
+                  {data.limits.maxChecksPerIp}/IP · {data.limits.dailyGlobalCap}
+                  /day
+                </span>
               ) : null}
               <CopyButton
                 value={publicMcpUrl}
@@ -215,35 +281,41 @@ function LeadsPage() {
           </CardContent>
         </Card>
 
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="grid grid-cols-2 gap-3 lg:grid-cols-4 lg:gap-4">
           <Card>
-            <CardHeader className="pb-2">
-              <CardDescription>Total Leads</CardDescription>
-              <CardTitle className="text-2xl">
+            <CardHeader className="p-4 pb-2">
+              <CardDescription className="text-xs">Total Leads</CardDescription>
+              <CardTitle className="text-xl sm:text-2xl">
                 {data?.stats.totalLeads ?? "—"}
               </CardTitle>
             </CardHeader>
           </Card>
           <Card>
-            <CardHeader className="pb-2">
-              <CardDescription>Total Checks Saved</CardDescription>
-              <CardTitle className="text-2xl">
+            <CardHeader className="p-4 pb-2">
+              <CardDescription className="text-xs">
+                Checks Saved
+              </CardDescription>
+              <CardTitle className="text-xl sm:text-2xl">
                 {data?.stats.totalChecks ?? "—"}
               </CardTitle>
             </CardHeader>
           </Card>
           <Card>
-            <CardHeader className="pb-2">
-              <CardDescription>RAAS Requests</CardDescription>
-              <CardTitle className="text-2xl">
+            <CardHeader className="p-4 pb-2">
+              <CardDescription className="text-xs">
+                RAAS Requests
+              </CardDescription>
+              <CardTitle className="text-xl sm:text-2xl">
                 {data?.stats.raasRequests ?? "—"}
               </CardTitle>
             </CardHeader>
           </Card>
           <Card>
-            <CardHeader className="pb-2">
-              <CardDescription>Paid Checks Today</CardDescription>
-              <CardTitle className="text-2xl">
+            <CardHeader className="p-4 pb-2">
+              <CardDescription className="text-xs">
+                Paid Checks Today
+              </CardDescription>
+              <CardTitle className="text-xl sm:text-2xl">
                 {data
                   ? `${data.stats.paidChecksToday} / ${data.limits.dailyGlobalCap}`
                   : "—"}
@@ -253,28 +325,109 @@ function LeadsPage() {
         </div>
 
         <Card>
-          <CardHeader>
-            <div className="flex flex-wrap items-center justify-between gap-3">
+          <CardHeader className="space-y-4">
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
               <div>
                 <CardTitle>Captured Leads ({filteredLeads.length})</CardTitle>
                 <CardDescription>
-                  Click any lead to inspect their saved SEO, backlink, keyword,
-                  and AI-visibility check data.
+                  Click a lead to inspect saved checks, or reset limits without
+                  losing scan history.
                 </CardDescription>
               </div>
-              <div className="flex flex-wrap items-center gap-2">
-                <Input
-                  value={query}
-                  onChange={(e) => setQuery(e.target.value)}
-                  placeholder="Filter name, email, source, or domain..."
-                  className="w-64"
-                />
+
+              {filteredLeads.length > 0 ? (
+                <div className="flex flex-wrap items-center gap-2">
+                  {confirmAction?.kind === "reset-bulk" ? (
+                    <div className="flex items-center gap-1.5 rounded-md border border-border bg-muted/60 px-2 py-1">
+                      <span className="text-xs font-medium text-foreground">
+                        Reset {filterScopeLabel} ({filteredLeadIds.length})?
+                      </span>
+                      <Button
+                        size="xs"
+                        disabled={isMutating}
+                        onClick={() => resetMutation.mutate(filteredLeadIds)}
+                      >
+                        Confirm
+                      </Button>
+                      <Button
+                        size="xs"
+                        variant="ghost"
+                        disabled={isMutating}
+                        onClick={() => setConfirmAction(null)}
+                      >
+                        Cancel
+                      </Button>
+                    </div>
+                  ) : (
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      disabled={isMutating}
+                      onClick={() => setConfirmAction({ kind: "reset-bulk" })}
+                    >
+                      <RotateCcw className="size-3.5" />
+                      Reset {filterScopeLabel} limits ({filteredLeadIds.length})
+                    </Button>
+                  )}
+
+                  {confirmAction?.kind === "delete-bulk" ? (
+                    <div className="flex items-center gap-1.5 rounded-md border border-destructive/40 bg-destructive/10 px-2 py-1">
+                      <span className="text-xs font-medium text-destructive">
+                        Delete {filteredLeadIds.length}?
+                      </span>
+                      <Button
+                        size="xs"
+                        variant="destructive"
+                        disabled={isMutating}
+                        onClick={() => deleteMutation.mutate(filteredLeadIds)}
+                      >
+                        Confirm
+                      </Button>
+                      <Button
+                        size="xs"
+                        variant="ghost"
+                        disabled={isMutating}
+                        onClick={() => setConfirmAction(null)}
+                      >
+                        Cancel
+                      </Button>
+                    </div>
+                  ) : (
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      disabled={isMutating}
+                      className="text-destructive hover:bg-destructive/10 hover:text-destructive"
+                      onClick={() => setConfirmAction({ kind: "delete-bulk" })}
+                    >
+                      <Trash2 className="size-3.5" />
+                      Delete {filterScopeLabel} ({filteredLeadIds.length})
+                    </Button>
+                  )}
+                </div>
+              ) : null}
+            </div>
+
+            <div className="flex flex-col gap-2.5 sm:flex-row sm:flex-wrap sm:items-center">
+              <Input
+                value={query}
+                onChange={(e) => {
+                  setQuery(e.target.value);
+                  setConfirmAction(null);
+                }}
+                placeholder="Search name, email, source, or domain..."
+                className="w-full sm:w-64"
+              />
+              <div className="flex flex-wrap items-center gap-1.5">
                 {availableSources.length > 0 ? (
-                  <div className="flex items-center gap-1">
+                  <>
                     <Button
                       variant={sourceFilter === "all" ? "default" : "outline"}
                       size="sm"
-                      onClick={() => setSourceFilter("all")}
+                      onClick={() => {
+                        setSourceFilter("all");
+                        setConfirmAction(null);
+                      }}
                     >
                       All sources
                     </Button>
@@ -283,19 +436,25 @@ function LeadsPage() {
                         key={src}
                         variant={sourceFilter === src ? "default" : "outline"}
                         size="sm"
-                        onClick={() => setSourceFilter(src)}
+                        onClick={() => {
+                          setSourceFilter(src);
+                          setConfirmAction(null);
+                        }}
                       >
                         {src}
                       </Button>
                     ))}
-                  </div>
+                  </>
                 ) : null}
                 <Button
                   variant={raasOnly ? "default" : "outline"}
                   size="sm"
-                  onClick={() => setRaasOnly((prev) => !prev)}
+                  onClick={() => {
+                    setRaasOnly((prev) => !prev);
+                    setConfirmAction(null);
+                  }}
                 >
-                  <Sparkles className="size-4" />
+                  <Sparkles className="size-3.5" />
                   RAAS only
                 </Button>
               </div>
@@ -308,56 +467,140 @@ function LeadsPage() {
               </p>
             ) : filteredLeads.length === 0 ? (
               <p className="py-8 text-center text-sm text-muted-foreground">
-                No leads captured yet. Connect{" "}
-                <code>{publicMcpUrl}</code> in ChatGPT to test the lead flow.
+                {hasActiveFilter ? (
+                  "No leads match the current filters."
+                ) : (
+                  <>
+                    No leads captured yet. Connect <code>{publicMcpUrl}</code>{" "}
+                    in Claude or ChatGPT to test the lead flow.
+                  </>
+                )}
               </p>
             ) : (
               <div className="divide-y divide-border rounded-lg border border-border">
-                {filteredLeads.map(({ lead, checks }) => {
+                {filteredLeads.map(({ lead, checks, paidChecksUsed }) => {
                   const isOpen = expandedLeadId === lead.id;
+                  const isConfirmingDelete =
+                    confirmAction?.kind === "delete-one" &&
+                    confirmAction.leadId === lead.id;
+                  const quotaMaxed = paidChecksUsed >= maxDeepChecks;
+
                   return (
                     <div key={lead.id} className="bg-card">
-                      <button
-                        type="button"
-                        onClick={() =>
-                          setExpandedLeadId(isOpen ? null : lead.id)
-                        }
-                        className="flex w-full items-center justify-between gap-4 px-4 py-3 text-left transition-colors hover:bg-muted/40"
-                      >
-                        <div className="flex min-w-0 items-center gap-3">
+                      <div className="flex flex-col gap-3 px-3 py-3 transition-colors hover:bg-muted/30 sm:flex-row sm:items-center sm:justify-between sm:px-4">
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setExpandedLeadId(isOpen ? null : lead.id)
+                          }
+                          className="flex min-w-0 flex-1 items-start gap-2.5 text-left sm:items-center"
+                        >
                           {isOpen ? (
-                            <ChevronDown className="size-4 shrink-0 text-muted-foreground" />
+                            <ChevronDown className="mt-0.5 size-4 shrink-0 text-muted-foreground sm:mt-0" />
                           ) : (
-                            <ChevronRight className="size-4 shrink-0 text-muted-foreground" />
+                            <ChevronRight className="mt-0.5 size-4 shrink-0 text-muted-foreground sm:mt-0" />
                           )}
-                          <div className="min-w-0">
-                            <div className="flex flex-wrap items-center gap-2">
+                          <div className="min-w-0 flex-1">
+                            <div className="flex flex-wrap items-center gap-1.5">
                               <span className="font-medium text-foreground">
                                 {lead.name}
                               </span>
-                              <span className="text-xs text-muted-foreground">
+                              <span className="truncate text-xs text-muted-foreground">
                                 {lead.email}
                               </span>
-                              <Badge variant="outline">{lead.source}</Badge>
+                              <Badge variant="outline" className="text-[11px]">
+                                {lead.source}
+                              </Badge>
                               {lead.raasRequested ? (
-                                <Badge variant="default">RAAS Requested</Badge>
+                                <Badge
+                                  variant="default"
+                                  className="text-[11px]"
+                                >
+                                  RAAS Requested
+                                </Badge>
                               ) : null}
                             </div>
                             <p className="mt-0.5 truncate text-xs text-muted-foreground">
-                              {lead.website ?? "No website provided"} ·{" "}
-                              {checks.length} check
-                              {checks.length === 1 ? "" : "s"} · Last active{" "}
+                              {lead.website ?? "No website"} · {checks.length}{" "}
+                              saved ·{" "}
                               {new Date(lead.lastSeenAt).toLocaleString()}
                             </p>
                           </div>
+                        </button>
+
+                        <div className="flex flex-wrap items-center justify-between gap-2 pl-6 sm:justify-end sm:pl-0">
+                          <Badge
+                            variant={quotaMaxed ? "destructive" : "secondary"}
+                            className="text-[11px]"
+                          >
+                            {paidChecksUsed}/{maxDeepChecks} deep ·{" "}
+                            {lead.checksUsed} total
+                          </Badge>
+
+                          <div className="flex items-center gap-1.5">
+                            <Button
+                              type="button"
+                              variant="outline"
+                              size="xs"
+                              disabled={
+                                isMutating ||
+                                (paidChecksUsed === 0 && lead.checksUsed === 0)
+                              }
+                              title="Reset this lead's deep & preview check limits without deleting saved scan data"
+                              onClick={() => resetMutation.mutate([lead.id])}
+                            >
+                              <RotateCcw className="size-3" />
+                              Reset limit
+                            </Button>
+
+                            {isConfirmingDelete ? (
+                              <div className="flex items-center gap-1">
+                                <Button
+                                  type="button"
+                                  variant="destructive"
+                                  size="xs"
+                                  disabled={isMutating}
+                                  onClick={() =>
+                                    deleteMutation.mutate([lead.id])
+                                  }
+                                >
+                                  Delete?
+                                </Button>
+                                <Button
+                                  type="button"
+                                  variant="ghost"
+                                  size="xs"
+                                  disabled={isMutating}
+                                  onClick={() => setConfirmAction(null)}
+                                >
+                                  Cancel
+                                </Button>
+                              </div>
+                            ) : (
+                              <Button
+                                type="button"
+                                variant="ghost"
+                                size="xs"
+                                disabled={isMutating}
+                                title="Delete lead and all saved checks"
+                                aria-label={`Delete ${lead.email}`}
+                                className="text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
+                                onClick={() =>
+                                  setConfirmAction({
+                                    kind: "delete-one",
+                                    leadId: lead.id,
+                                  })
+                                }
+                              >
+                                <Trash2 className="size-3.5" />
+                              </Button>
+                            )}
+                          </div>
                         </div>
-                        <Badge variant="secondary">
-                          {lead.checksUsed} used
-                        </Badge>
-                      </button>
+                      </div>
 
                       {isOpen ? (
-                        <div className="space-y-3 border-t border-border bg-muted/20 px-4 py-4">
+                        <div className="space-y-3 border-t border-border bg-muted/20 px-3 py-4 sm:px-4">
                           {lead.raasNotes ? (
                             <div className="rounded-md border border-primary/30 bg-primary/5 p-3 text-xs">
                               <span className="font-semibold text-foreground">
@@ -371,7 +614,8 @@ function LeadsPage() {
 
                           {checks.length === 0 ? (
                             <p className="text-xs text-muted-foreground">
-                              Connected via ChatGPT, no SEO checks run yet.
+                              Connected via {lead.source}, no SEO checks run
+                              yet.
                             </p>
                           ) : (
                             <div className="space-y-2">
@@ -381,12 +625,14 @@ function LeadsPage() {
                                   className="rounded-md border border-border bg-card p-3"
                                 >
                                   <summary className="flex cursor-pointer flex-wrap items-center justify-between gap-2 text-xs">
-                                    <span className="font-mono font-medium text-foreground">
+                                    <span className="break-all font-mono font-medium text-foreground">
                                       {check.toolName} — {check.domain}
                                     </span>
                                     <span className="text-muted-foreground">
-                                      {check.cacheHit ? "cached · " : ""}
-                                      {new Date(check.createdAt).toLocaleString()}
+                                      {check.cacheHit ? "cached/free · " : ""}
+                                      {new Date(
+                                        check.createdAt,
+                                      ).toLocaleString()}
                                     </span>
                                   </summary>
                                   <p className="mt-2 text-xs text-muted-foreground">

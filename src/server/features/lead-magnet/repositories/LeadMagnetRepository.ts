@@ -1,4 +1,4 @@
-import { and, desc, eq, gte, isNull, sql } from "drizzle-orm";
+import { and, desc, eq, gte, inArray, isNull, sql } from "drizzle-orm";
 import { db } from "@/db";
 import {
   leadMagnetChecks,
@@ -357,6 +357,47 @@ async function getStats(todayStartIso: string): Promise<{
   };
 }
 
+async function resetLimitsForLeads(leadIds: string[]): Promise<number> {
+  const uniqueIds = Array.from(new Set(leadIds.filter(Boolean)));
+  if (uniqueIds.length === 0) return 0;
+
+  // Preserve saved check history while clearing both preview (checksUsed) and
+  // paid/IP rolling-window quota consumption (cacheHit = 1 is excluded from paid counts).
+  await db
+    .update(leadMagnetLeads)
+    .set({ checksUsed: 0 })
+    .where(inArray(leadMagnetLeads.id, uniqueIds));
+
+  await db
+    .update(leadMagnetChecks)
+    .set({ cacheHit: 1 })
+    .where(
+      and(
+        inArray(leadMagnetChecks.leadId, uniqueIds),
+        eq(leadMagnetChecks.cacheHit, 0),
+      ),
+    );
+
+  return uniqueIds.length;
+}
+
+async function deleteLeads(leadIds: string[]): Promise<number> {
+  const uniqueIds = Array.from(new Set(leadIds.filter(Boolean)));
+  if (uniqueIds.length === 0) return 0;
+
+  await db
+    .delete(leadMagnetChecks)
+    .where(inArray(leadMagnetChecks.leadId, uniqueIds));
+  await db
+    .delete(leadMagnetTokens)
+    .where(inArray(leadMagnetTokens.leadId, uniqueIds));
+  await db
+    .delete(leadMagnetLeads)
+    .where(inArray(leadMagnetLeads.id, uniqueIds));
+
+  return uniqueIds.length;
+}
+
 export const LeadMagnetRepository = {
   upsertLead,
   getLeadById,
@@ -373,4 +414,6 @@ export const LeadMagnetRepository = {
   listChecksForLead,
   listRecentChecks,
   getStats,
+  resetLimitsForLeads,
+  deleteLeads,
 } as const;
