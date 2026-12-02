@@ -1,0 +1,50 @@
+{
+  "name": "growbiz10xseo",
+  "version": "1.0.0",
+  "description": "Free SEO & AI visibility diagnostics: 0–100 site health scorecard, competitor battlecard, 5-page mini-audit, keyword gaps, backlinks, and starter llms.txt & Schema.",
+  "author": {
+    "name": "Growbiz10x",
+    "url": "https://growbiz10x.com"
+  },
+  "homepage": "https://growbiz10x.com",
+  "repository": "https://github.com/mkwadvisors/growbiz-opensource",
+  "license": "MIT",
+  "keywords": [
+    "seo",
+    "ai-visibility",
+    "geo",
+    "site-audit",
+    "competitor-analysis",
+    "keyword-research",
+    "backlinks",
+    "llms-txt",
+    "schema"
+  ],
+  "skills": "./skills/",
+  "mcpServers": "./.mcp.json",
+  "interface": {
+    "displayName": "Growbiz10xSEO",
+    "shortDescription": "Free SEO & AI visibility diagnostics for your website.",
+    "longDescription": "See why your website ranks — or gets skipped — in Google Search and AI answers like ChatGPT and Claude.\n\nGrowbiz10xSEO connects live technical crawls and real search data directly inside ChatGPT: run a 0–100 SEO & AI crawlability scorecard (robots.txt, sitemap.xml, /llms.txt, Schema, speed), benchmark against a competitor with a head-to-head battlecard, audit your top 5 sitemap pages, inspect backlinks and page-2 keyword gaps, test ChatGPT brand visibility, and generate ready-to-paste starter /llms.txt and Organization JSON-LD snippets.",
+    "developerName": "Growbiz10x",
+    "category": "Productivity",
+    "capabilities": [
+      "Site SEO & AI audit",
+      "Competitor battlecard",
+      "Keyword & backlink gaps",
+      "Starter llms.txt & Schema"
+    ],
+    "brandColor": "#059669",
+    "websiteURL": "https://growbiz10x.com",
+    "privacyPolicyURL": "https://seo.growbiz10x.com/privacy",
+    "termsOfServiceURL": "https://seo.growbiz10x.com/terms-and-conditions",
+    "supportURL": "https://seo.growbiz10x.com/docs",
+    "defaultPrompt": [
+      "Run a 0-100 SEO and AI crawlability health scorecard for my website.",
+      "Compare my website against my top competitor with a head-to-head SEO battlecard.",
+      "Run a 5-page mini-audit and generate a starter llms.txt and Schema preview for my site."
+    ],
+    "composerIcon": "./assets/icon.png",
+    "logo": "./assets/icon.png"
+  }
+}
