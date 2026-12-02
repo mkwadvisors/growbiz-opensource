@@ -26,6 +26,10 @@ export const LEAD_OAUTH_AUTH_SERVER_PATH =
   "/.well-known/oauth-authorization-server/mcp-public";
 export const LEAD_OAUTH_OPENID_CONFIG_PATH =
   "/.well-known/openid-configuration/mcp-public";
+const LEAD_OAUTH_AUTH_SERVER_SUFFIX_PATH =
+  "/mcp-public/.well-known/oauth-authorization-server";
+const LEAD_OAUTH_OPENID_CONFIG_SUFFIX_PATH =
+  "/mcp-public/.well-known/openid-configuration";
 export const LEAD_OAUTH_REGISTER_PATH = "/api/lead-oauth/register";
 export const LEAD_OAUTH_AUTHORIZE_PATH = "/api/lead-oauth/authorize";
 export const LEAD_OAUTH_SUBMIT_PATH = "/api/lead-oauth/submit";
@@ -381,12 +385,20 @@ export async function maybeHandleLeadOAuthRequest(
   pathname: string,
 ): Promise<Response | null> {
   if (pathname === LEAD_OAUTH_PROTECTED_RESOURCE_PATH) {
+    if (request.method === "OPTIONS") {
+      return new Response(null, { status: 204, headers: CORS_HEADERS });
+    }
     return handleProtectedResourceMetadata(request);
   }
   if (
     pathname === LEAD_OAUTH_AUTH_SERVER_PATH ||
-    pathname === LEAD_OAUTH_OPENID_CONFIG_PATH
+    pathname === LEAD_OAUTH_OPENID_CONFIG_PATH ||
+    pathname === LEAD_OAUTH_AUTH_SERVER_SUFFIX_PATH ||
+    pathname === LEAD_OAUTH_OPENID_CONFIG_SUFFIX_PATH
   ) {
+    if (request.method === "OPTIONS") {
+      return new Response(null, { status: 204, headers: CORS_HEADERS });
+    }
     return handleAuthorizationServerMetadata(request);
   }
   if (pathname === LEAD_OAUTH_REGISTER_PATH) {
